@@ -370,13 +370,10 @@ export default function HomePage() {
           >
             <source src={cmsHeroVideo} type="video/mp4" />
           </video>
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/20" />
-          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/70 to-transparent" />
-          <div className="absolute inset-0 bg-ink/50 sm:hidden" />
         </div>
 
         <div className="container-site pb-16 pt-14 sm:pb-24 sm:pt-20">
-          <div className="max-w-3xl space-y-5">
+          <div className="max-w-3xl space-y-5 [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink/40 px-3.5 py-1.5 text-sm font-medium text-gold backdrop-blur">
               <ShieldCheck className="h-4 w-4" />
               {toSentenceCase(cmsBadgeText)}
@@ -461,7 +458,7 @@ export default function HomePage() {
             </form>
           </div>
 
-          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/75">
+          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
             {heroStats.map((s) => (
               <span key={s.label}>
                 <span className="font-bold text-white">{s.value}</span> {s.label}
