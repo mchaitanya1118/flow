@@ -16,6 +16,7 @@ import { CompareModal } from '../components/home/CompareModal';
 import { EnquiryForm } from '../components/home/EnquiryForm';
 import { ServiceModal, type ServiceInfo } from '../components/home/ServiceModal';
 import { LeadDialog } from '../components/home/LeadDialog';
+import { CityDropdown } from '../components/home/CityDropdown';
 import { responsiveSrc } from '../lib/responsiveImage';
 import {
   TrendingUp,
@@ -444,21 +445,7 @@ export default function HomePage() {
               onSubmit={handleSearchSubmit}
               className="flex flex-col gap-2 rounded-2xl rounded-tl-none bg-white p-2 text-ink shadow-lift sm:flex-row sm:items-center sm:gap-0"
             >
-              <div data-testid="city-switch" className="flex shrink-0 gap-1 rounded-xl bg-canvas p-1 sm:mr-2" role="group" aria-label="City">
-                {(['Hyderabad', 'Bengaluru'] as const).map((city) => (
-                  <button
-                    key={city}
-                    type="button"
-                    aria-pressed={selectedCity === city}
-                    onClick={() => changeCity(city)}
-                    className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
-                      selectedCity === city ? 'bg-ink text-white' : 'text-muted hover:text-ink'
-                    }`}
-                  >
-                    {city}
-                  </button>
-                ))}
-              </div>
+              <CityDropdown testId="city-switch" value={selectedCity as 'Hyderabad' | 'Bengaluru'} options={['Hyderabad', 'Bengaluru'] as const} onChange={changeCity} />
               <label className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
                 <Search className="h-5 w-5 shrink-0 text-muted" />
                 <span className="sr-only">Locality</span>
