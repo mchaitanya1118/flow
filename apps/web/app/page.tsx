@@ -9,6 +9,7 @@ import {
   formatNumber,
 } from '@estateflow/ui';
 import { DEMO_PROPERTIES, DEMO_PROJECTS } from '../lib/mockData';
+import { ValuationSection } from '../components/home/ValuationSection';
 import {
   TrendingUp,
   ShieldCheck,
@@ -38,6 +39,13 @@ import {
   Heart,
   MessageSquare,
 } from 'lucide-react';
+
+// CMS strings are sometimes stored in all caps; show them in sentence case.
+function toSentenceCase(text: string) {
+  if (text !== text.toUpperCase()) return text;
+  const lower = text.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 export default function HomePage() {
   const router = useRouter();
@@ -254,99 +262,77 @@ export default function HomePage() {
 
   const filteredProjects = DEMO_PROJECTS.filter((proj) => proj.city === selectedCity);
 
+  const searchTabs: { id: typeof activeTab; label: string }[] = [
+    { id: 'BUY', label: 'Buy' },
+    { id: 'RENT', label: 'Rent' },
+    { id: 'NEW_PROJECT', label: 'New launches' },
+    { id: 'COMMERCIAL', label: 'Commercial' },
+    { id: 'FRACTIONAL', label: 'Fractional' },
+  ];
+
+  const heroStats =
+    selectedCity === 'Bengaluru'
+      ? [
+          { value: '₹11,200 Cr+', label: 'transacted' },
+          { value: '99.7%', label: 'verified titles' },
+          { value: '18,600+', label: 'homes' },
+        ]
+      : [
+          { value: '₹8,400 Cr+', label: 'transacted' },
+          { value: '99.4%', label: 'verified titles' },
+          { value: '14,200+', label: 'homes' },
+        ];
+
+  const tickerItems =
+    selectedCity === 'Bengaluru'
+      ? [
+          { label: 'Demand', text: 'Indiranagar penthouses up 15.8% year on year (avg ₹14,500/sq ft)' },
+          { label: 'Just sold', text: '5 BHK home in Sadashivnagar for ₹8.50 Cr' },
+          { label: 'New RERA approval', text: 'Prestige Tech Ridge Towers' },
+          { label: 'Buyers', text: '2,150+ active buyers in Bengaluru' },
+        ]
+      : [
+          { label: 'Demand', text: 'Kokapet Neopolis 3 BHK prices up 14.2% year on year (avg ₹10,800/sq ft)' },
+          { label: 'Just sold', text: 'Triplex villa in Jubilee Hills for ₹6.85 Cr' },
+          { label: 'New RERA approval', text: 'Prestigio Sky Tower phase 2' },
+          { label: 'Buyers', text: '1,480+ active buyers in Hyderabad' },
+        ];
+
   return (
-    <div className="w-full bg-surface-canvas font-body-md text-on-surface antialiased">
-      {/* 1. LIVE MARKET TICKER STRIP */}
-      <div className="w-full bg-white text-slate-800 py-2.5 px-4 sm:px-6 overflow-hidden flex items-center justify-between text-[11px] tracking-wide border-b border-slate-200 relative z-30 shadow-sm">
-        <div className="flex items-center gap-2 shrink-0 pr-4 bg-white z-10 border-r border-slate-200">
-          <span className="flex h-2 w-2 relative">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
+    <div className="w-full bg-canvas text-ink antialiased">
+      {/* 1. Market ticker */}
+      <div className="relative z-30 flex w-full items-center overflow-hidden bg-ink py-2.5 text-[13px] text-white/80">
+        <div className="flex shrink-0 items-center gap-2 border-r border-white/10 bg-ink pl-5 pr-4 sm:pl-8">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60"></span>
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-gold"></span>
           </span>
-          <span className="uppercase text-emerald-700 font-extrabold tracking-wider">
-            {selectedCity} Corridor Pulse
-          </span>
+          <span className="font-medium text-gold">{selectedCity} market</span>
         </div>
-
-        <div className="whitespace-nowrap overflow-hidden flex-1 mx-4">
-          <div className="animate-marquee flex items-center gap-8 font-semibold">
-            {selectedCity === 'Hyderabad' ? (
-              <div className="flex items-center gap-4">
-                <strong className="text-amber-600 font-bold">DEMAND SPIKE:</strong>
-                <span className="text-slate-800">Kokapet Neopolis 3 BHK prices +14.2% YoY (Avg ₹10,800/sq.ft)</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-emerald-700 font-bold">JUST TRANSACTED:</strong>
-                <span className="text-slate-800">Triplex Villa in Jubilee Hills closed for ₹6.85 Cr</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-amber-600 font-bold">NEW RERA APPROVAL:</strong>
-                <span className="text-slate-800">Prestigio Sky Tower Phase 2 (#TS-RERA)</span>
-                <span className="text-slate-300">•</span>
-                <span className="text-teal-700 font-bold">1,480+ Active HNW Buyers in Hyderabad</span>
-                <span className="text-slate-300">•</span>
+        <div className="mx-4 flex-1 overflow-hidden whitespace-nowrap">
+          <div className="animate-marquee flex items-center gap-10">
+            {[0, 1].map((copy) => (
+              <div key={copy} className="flex items-center gap-10" aria-hidden={copy === 1}>
+                {tickerItems.map((item) => (
+                  <span key={item.label}>
+                    <span className="text-gold">{item.label}</span>
+                    <span className="mx-2 text-white/30">·</span>
+                    {item.text}
+                  </span>
+                ))}
               </div>
-            ) : (
-              <div className="flex items-center gap-4">
-                <strong className="text-amber-600 font-bold">DEMAND SPIKE:</strong>
-                <span className="text-slate-800">Indiranagar Sky Penthouses +15.8% YoY (Avg ₹14,500/sq.ft)</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-emerald-700 font-bold">JUST TRANSACTED:</strong>
-                <span className="text-slate-800">5 BHK Mansion in Sadashivnagar closed for ₹8.50 Cr</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-amber-600 font-bold">NEW RERA APPROVAL:</strong>
-                <span className="text-slate-800">Prestige Tech Ridge Towers (#KA-RERA)</span>
-                <span className="text-slate-300">•</span>
-                <span className="text-teal-700 font-bold">2,150+ Active HNW Buyers in Bengaluru</span>
-                <span className="text-slate-300">•</span>
-              </div>
-            )}
-
-            {/* DUPLICATE FOR CONTINUOUS 100% INFINITE LOOP */}
-            {selectedCity === 'Hyderabad' ? (
-              <div className="flex items-center gap-4" aria-hidden="true">
-                <strong className="text-amber-600 font-bold">DEMAND SPIKE:</strong>
-                <span className="text-slate-800">Kokapet Neopolis 3 BHK prices +14.2% YoY (Avg ₹10,800/sq.ft)</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-emerald-700 font-bold">JUST TRANSACTED:</strong>
-                <span className="text-slate-800">Triplex Villa in Jubilee Hills closed for ₹6.85 Cr</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-amber-600 font-bold">NEW RERA APPROVAL:</strong>
-                <span className="text-slate-800">Prestigio Sky Tower Phase 2 (#TS-RERA)</span>
-                <span className="text-slate-300">•</span>
-                <span className="text-teal-700 font-bold">1,480+ Active HNW Buyers in Hyderabad</span>
-                <span className="text-slate-300">•</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-4" aria-hidden="true">
-                <strong className="text-amber-600 font-bold">DEMAND SPIKE:</strong>
-                <span className="text-slate-800">Indiranagar Sky Penthouses +15.8% YoY (Avg ₹14,500/sq.ft)</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-emerald-700 font-bold">JUST TRANSACTED:</strong>
-                <span className="text-slate-800">5 BHK Mansion in Sadashivnagar closed for ₹8.50 Cr</span>
-                <span className="text-slate-300">•</span>
-                <strong className="text-amber-600 font-bold">NEW RERA APPROVAL:</strong>
-                <span className="text-slate-800">Prestige Tech Ridge Towers (#KA-RERA)</span>
-                <span className="text-slate-300">•</span>
-                <span className="text-teal-700 font-bold">2,150+ Active HNW Buyers in Bengaluru</span>
-                <span className="text-slate-300">•</span>
-              </div>
-            )}
+            ))}
           </div>
         </div>
-
-        <div className="hidden md:flex items-center gap-4 text-slate-600 shrink-0 pl-4 bg-white z-10 border-l border-slate-200 font-medium">
-          <span className="font-semibold text-slate-800">INR (₹)</span>
-          <span className="text-slate-300">|</span>
-          <span className="text-emerald-700 font-bold flex items-center gap-1">
-            <span className="material-symbols-outlined text-[14px]">verified</span>
-            {selectedCity === 'Bengaluru' ? 'KA-RERA Monitored' : 'TS-RERA Monitored'}
-          </span>
+        <div className="hidden shrink-0 items-center gap-1.5 border-l border-white/10 bg-ink pl-4 pr-8 md:flex">
+          <ShieldCheck className="h-3.5 w-3.5 text-gold" />
+          {selectedCity === 'Bengaluru' ? 'KA-RERA monitored' : 'TS-RERA monitored'}
         </div>
       </div>
 
-      {/* 2. SOVEREIGN ARCHITECTURAL HERO SECTION WITH BACKGROUND VIDEO */}
-      <section className="relative w-full bg-slate-950 text-white overflow-hidden pb-48 sm:pb-52 pt-10 sm:pt-14 border-b border-slate-800">
-        {/* BACKGROUND LOCAL MP4 VIDEO (/herovideo.mp4) - 100% FULL CLARITY */}
-        <div className="absolute inset-0 w-full h-full overflow-hidden pointer-events-none z-0">
+      {/* 2. Hero with video and search */}
+      <section className="relative isolate flex min-h-[640px] w-full items-center overflow-hidden bg-ink pb-16 pt-20 text-white sm:min-h-[80svh] sm:pb-20 sm:pt-24">
+        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           <video
             ref={videoRef}
             src={cmsHeroVideo}
@@ -356,324 +342,128 @@ export default function HomePage() {
             playsInline
             preload="auto"
             suppressHydrationWarning
-            style={{ objectFit: 'cover', width: '100%', height: '100%' }}
-            className="h-full w-full object-cover object-center transform scale-105 pointer-events-none opacity-100"
+            className="h-full w-full scale-110 object-cover object-[center_70%]"
           >
             <source src={cmsHeroVideo} type="video/mp4" />
           </video>
+          <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/90" />
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(22,21,19,0.6),transparent_60%)]" />
         </div>
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 z-10">
-          {/* Grid: Hero Typography & AI Valuation Engine Cockpit */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            {/* Left: Sovereign Title & Stats */}
-            <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
-              {/* Top Tagline Pill */}
-              <div>
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/90 text-emerald-400 shadow-xl border border-emerald-500/40 backdrop-blur-xl">
-                  <span className="material-symbols-outlined text-[15px] text-emerald-400">verified</span>
-                  <span className="font-sans tracking-widest uppercase text-emerald-400 font-extrabold text-[11px]">
-                    {cmsBadgeText}
-                  </span>
-                </div>
-              </div>
+        <div className="container-site">
+          <div className="max-w-3xl space-y-6">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-gold backdrop-blur">
+              <ShieldCheck className="h-4 w-4" />
+              {toSentenceCase(cmsBadgeText)}
+            </p>
+            <h1 className="h-display text-white">
+              {cmsHeading1} <span className="italic text-gold">{cmsHeading2}</span>
+            </h1>
+            <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{cmsSubheading}</p>
+          </div>
 
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl text-white font-black tracking-tight leading-[1.15] drop-shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
-                {cmsHeading1}<br />
-                <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent italic">
-                  {cmsHeading2}
-                </span>
-              </h1>
-
-              <p className="font-sans text-sm sm:text-base text-slate-100 max-w-xl leading-relaxed font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] bg-slate-950/30 p-2 rounded-xl backdrop-blur-sm border border-slate-800/40">
-                {cmsSubheading}
-              </p>
-
-              {/* High-Impact Trust KPI Metrics */}
-              <div className="pt-2 grid grid-cols-3 gap-3 sm:gap-4">
-                <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-3.5 shadow-xl border border-slate-700/60 hover:border-emerald-500/50 hover:bg-slate-900/90 transition-all flex flex-col group">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="material-symbols-outlined text-emerald-400 text-lg">trending_up</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                  </div>
-                  <span className="font-sans text-xl sm:text-2xl text-emerald-400 font-black tracking-tight drop-shadow-sm">
-                    {selectedCity === 'Bengaluru' ? '₹11,200+ Cr' : '₹8,400+ Cr'}
-                  </span>
-                  <span className="font-sans text-[11px] text-slate-300 font-bold tracking-wider uppercase mt-1">Transacted GMV</span>
-                </div>
-
-                <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-3.5 shadow-xl border border-slate-700/60 hover:border-amber-400/50 hover:bg-slate-900/90 transition-all flex flex-col group">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="material-symbols-outlined text-amber-400 text-lg">verified_user</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
-                  </div>
-                  <span className="font-sans text-xl sm:text-2xl text-amber-400 font-black tracking-tight drop-shadow-sm">
-                    {selectedCity === 'Bengaluru' ? '99.7%' : '99.4%'}
-                  </span>
-                  <span className="font-sans text-[11px] text-slate-300 font-bold tracking-wider uppercase mt-1">Verified Titles</span>
-                </div>
-
-                <div className="bg-slate-900/70 backdrop-blur-xl rounded-2xl p-3.5 shadow-xl border border-slate-700/60 hover:border-cyan-400/50 hover:bg-slate-900/90 transition-all flex flex-col group">
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="material-symbols-outlined text-cyan-400 text-lg">villa</span>
-                    <span className="h-1.5 w-1.5 rounded-full bg-cyan-400"></span>
-                  </div>
-                  <span className="font-sans text-xl sm:text-2xl text-cyan-300 font-black tracking-tight drop-shadow-sm">
-                    {selectedCity === 'Bengaluru' ? '18,600+' : '14,200+'}
-                  </span>
-                  <span className="font-sans text-[11px] text-slate-300 font-bold tracking-wider uppercase mt-1">Luxury Homes</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: AI Valuation Engine Cockpit (Compact Small Variant) */}
-            <div className="lg:col-span-5 relative flex justify-end">
-              <div className="relative bg-white rounded-2xl shadow-xl overflow-hidden text-slate-900 border border-slate-200 w-full max-w-md">
-                {/* Header bar of Cockpit */}
-                <div className="bg-slate-50 px-4 py-2.5 flex items-center justify-between border-b border-slate-200">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-emerald-600 text-[18px]">analytics</span>
-                    <div>
-                      <h2 className="font-sans text-sm font-extrabold leading-none text-slate-900">AI Valuation Engine</h2>
-                      <span className="font-sans text-[11px] text-slate-500 mt-0.5 block">Real-Time Market Valuation & Yield ({selectedCity})</span>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-sans text-[9px] font-black tracking-wider uppercase border border-emerald-200">
-                    Live ML v3
-                  </span>
-                </div>
-
-                {/* Cockpit Form Interactive Fields */}
-                <div className="p-4 space-y-2.5">
-                  {/* Select Micro Market */}
-                  <div className="space-y-1">
-                    <label className="font-sans text-[10px] uppercase text-slate-500 font-bold flex items-center gap-1">
-                      <span className="material-symbols-outlined text-[13px] text-emerald-600">pin_drop</span> Target Micro-Market ({selectedCity})
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={aiLocality}
-                        onChange={(e) => setAiLocality(e.target.value)}
-                        className="w-full bg-slate-50 rounded-lg px-3 py-1.5 font-sans text-xs text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500 border border-slate-200 font-bold"
-                      >
-                        {selectedCity === 'Bengaluru' ? (
-                          <>
-                            <option value="indiranagar">Indiranagar (Luxury Ridge)</option>
-                            <option value="whitefield">Whitefield (Tech Corridor)</option>
-                            <option value="koramangala">Koramangala (Startup Hub)</option>
-                            <option value="sadashivnagar">Sadashivnagar (Diplomatic Enclave)</option>
-                          </>
-                        ) : (
-                          <>
-                            <option value="kokapet">Kokapet Neopolis (Golden Mile)</option>
-                            <option value="financial_district">Financial District (Gachibowli)</option>
-                            <option value="jubilee_hills">Jubilee Hills (Luxury Ridge)</option>
-                            <option value="kondapur">Kondapur (IT Hub)</option>
-                          </>
-                        )}
-                      </select>
-                      <span className="material-symbols-outlined absolute right-2.5 top-2 text-slate-400 text-[16px] pointer-events-none">unfold_more</span>
-                    </div>
-                  </div>
-
-                  {/* Configuration Rows: BHK & Area */}
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="space-y-1">
-                      <label className="font-sans text-[10px] uppercase text-slate-500 font-bold flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px] text-amber-500">bed</span> BHK Layout
-                      </label>
-                      <select
-                        value={aiBhk}
-                        onChange={(e) => setAiBhk(Number(e.target.value))}
-                        className="w-full bg-slate-50 rounded-lg px-2.5 py-1.5 font-sans text-xs text-slate-900 appearance-none focus:outline-none border border-slate-200 font-bold"
-                      >
-                        <option value={2}>2 BHK Suite</option>
-                        <option value={3}>3 BHK Luxury</option>
-                        <option value={4}>4 BHK Sky Villa</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="font-sans text-[10px] uppercase text-slate-500 font-bold flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[13px] text-teal-600">straighten</span> Area (Sq.Ft)
-                      </label>
-                      <input
-                        type="number"
-                        value={aiSqft}
-                        onChange={(e) => setAiSqft(Number(e.target.value))}
-                        className="w-full bg-slate-50 rounded-lg px-2.5 py-1.5 font-sans text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 border border-slate-200 font-bold"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Real-time Live Valuation Card output */}
-                  <div className="bg-slate-50 rounded-xl p-3 space-y-2 border border-slate-200">
-                    <div className="flex items-center justify-between">
-                      <span className="font-sans text-[11px] text-slate-500 font-medium">Estimated Fair Value</span>
-                      <span className="font-sans text-xl text-emerald-600 font-black">
-                        ₹{(estimatedValue / 10000000).toFixed(2)} Crore
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-slate-700">
-                      <div className="bg-white p-2 rounded-lg flex flex-col border border-slate-200">
-                        <span className="font-sans text-[9px] uppercase text-slate-500 font-bold">1-Yr Appreciation</span>
-                        <span className="font-sans text-[11px] font-black text-emerald-600 mt-0.5">
-                          +₹{(projected1YrAppreciation / 100000).toFixed(1)} L (+12.5%)
-                        </span>
-                      </div>
-                      <div className="bg-white p-2 rounded-lg flex flex-col border border-slate-200">
-                        <span className="font-sans text-[9px] uppercase text-slate-500 font-bold">Est. Monthly Rent</span>
-                        <span className="font-sans text-[11px] font-black text-slate-900 mt-0.5">
-                          ₹{formatNumber(estimatedMonthlyRent)}/mo
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Valuation Report CTA */}
+          {/* Search card */}
+          <div className="mt-10 max-w-5xl rounded-3xl bg-white p-3 text-ink shadow-lift sm:p-4">
+            <div className="flex flex-col gap-3 border-b border-line px-1 pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]" role="tablist" aria-label="Search type">
+                {searchTabs.map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={() => setShowAiModal(true)}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-500 hover:to-emerald-600 text-white font-sans text-xs font-black py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all active:scale-[0.98]"
+                    role="tab"
+                    aria-selected={activeTab === tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                      activeTab === tab.id ? 'bg-ink text-white' : 'text-ink/70 hover:bg-canvas hover:text-ink'
+                    }`}
                   >
-                    <span className="material-symbols-outlined text-[16px]">verified</span>
-                    <span>Generate Valuation Audit Report</span>
+                    {tab.label}
                   </button>
-                </div>
+                ))}
+              </div>
+              <div data-testid="city-switch" className="flex shrink-0 rounded-full bg-canvas p-1" role="group" aria-label="City">
+                {(['Hyderabad', 'Bengaluru'] as const).map((city) => (
+                  <button
+                    key={city}
+                    type="button"
+                    aria-pressed={selectedCity === city}
+                    onClick={() => changeCity(city)}
+                    className={`flex-1 rounded-full px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
+                      selectedCity === city ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    {city}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 3. OMNICHANNEL PROPERTY DISCOVERY & FILTER BAR */}
-      <section className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 -mt-28 sm:-mt-32 z-20 w-full">
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-4 lg:p-6 border border-slate-200/90 ring-1 ring-slate-900/5">
-          {/* Transaction Tabs & Multi-City Switcher (Single Line Clean Rhythm) */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-            {/* Transaction Mode Tabs */}
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-              {[
-                { id: 'BUY', label: 'Buy Property', icon: 'apartment' },
-                { id: 'RENT', label: 'Luxury Rent', icon: 'key' },
-                { id: 'NEW_PROJECT', label: 'New Launches', icon: 'domain_add' },
-                { id: 'COMMERCIAL', label: 'Commercial Yield', icon: 'trending_up' },
-                { id: 'FRACTIONAL', label: 'Fractional Tokens', icon: 'token' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as any)}
-                  className={`px-3.5 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 transition-all shrink-0 ${
-                    activeTab === tab.id
-                      ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/20'
-                      : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 hover:text-slate-900'
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-[15px]">{tab.icon}</span>
-                  <span>{tab.label}</span>
-                </button>
-              ))}
-            </div>
-
-            {/* SLEEK CITY SEGMENTED CONTROL */}
-            <div className="flex items-center justify-between sm:justify-start gap-2 shrink-0">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-wider hidden lg:inline">City:</span>
-              <div className="flex items-center p-1 rounded-full bg-slate-100/90 border border-slate-200/80 shadow-inner">
-                <button
-                  type="button"
-                  onClick={() => changeCity('Hyderabad')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                    selectedCity === 'Hyderabad'
-                      ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/60'
-                      : 'text-slate-500 hover:text-slate-900 font-bold'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${selectedCity === 'Hyderabad' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`}></span>
-                  <span>Hyderabad</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => changeCity('Bengaluru')}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all flex items-center gap-1.5 ${
-                    selectedCity === 'Bengaluru'
-                      ? 'bg-white text-emerald-800 shadow-sm border border-slate-200/60'
-                      : 'text-slate-500 hover:text-slate-900 font-bold'
-                  }`}
-                >
-                  <span className={`w-1.5 h-1.5 rounded-full ${selectedCity === 'Bengaluru' ? 'bg-emerald-500 animate-pulse' : 'bg-slate-300'}`}></span>
-                  <span>Bengaluru</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Discovery Search Fields Grid */}
-          <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-3.5 pt-4 items-end">
-            <div className="space-y-1.5">
-              <label className="font-sans text-[10px] uppercase tracking-wider text-slate-500 font-extrabold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[13px] text-emerald-600">location_on</span> Locality / Corridor
+            <form onSubmit={handleSearchSubmit} className="grid gap-2 pt-3 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:gap-0">
+              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas lg:border-r lg:border-line lg:rounded-none">
+                <MapPin className="h-5 w-5 shrink-0 text-gold-deep" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-medium text-muted">Location</span>
+                  <input
+                    data-testid="hero-search-location"
+                    type="text"
+                    value={searchLocation}
+                    onChange={(e) => setSearchLocation(e.target.value)}
+                    placeholder={`Search ${selectedCity} localities`}
+                    className="w-full bg-transparent text-[15px] font-medium text-ink placeholder:text-muted focus:outline-none"
+                  />
+                </span>
               </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={searchLocation}
-                  onChange={(e) => setSearchLocation(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-2xl pl-3.5 pr-3.5 py-2.5 text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500 border border-slate-200 font-bold transition-all"
-                  placeholder={`Search ${selectedCity} localities...`}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="font-sans text-[10px] uppercase tracking-wider text-slate-500 font-extrabold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[13px] text-emerald-600">domain</span> Asset Category
+              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas lg:border-r lg:border-line lg:rounded-none">
+                <Building2 className="h-5 w-5 shrink-0 text-gold-deep" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-medium text-muted">Property type</span>
+                  <select
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    className="w-full cursor-pointer bg-transparent text-[15px] font-medium text-ink focus:outline-none"
+                  >
+                    <option value="ALL">All types</option>
+                    <option value="APARTMENT">Apartments</option>
+                    <option value="VILLA">Villas</option>
+                    <option value="PENTHOUSE">Penthouses</option>
+                    <option value="COMMERCIAL">Commercial</option>
+                  </select>
+                </span>
               </label>
-              <div className="relative">
-                <select
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500 border border-slate-200 font-bold transition-all pr-8"
-                >
-                  <option value="ALL">All Asset Types</option>
-                  <option value="APARTMENT">High-Rise Apartments</option>
-                  <option value="VILLA">Luxury Gated Villas</option>
-                  <option value="PENTHOUSE">Sky Penthouses</option>
-                  <option value="COMMERCIAL">Commercial Office</option>
-                </select>
-                <span className="material-symbols-outlined absolute right-3.5 top-3 text-slate-400 text-[18px] pointer-events-none">unfold_more</span>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="font-sans text-[10px] uppercase tracking-wider text-slate-500 font-extrabold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[13px] text-emerald-600">bed</span> BHK Layout
+              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas">
+                <Home className="h-5 w-5 shrink-0 text-gold-deep" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs font-medium text-muted">Bedrooms</span>
+                  <select
+                    value={bedrooms}
+                    onChange={(e) => setBedrooms(e.target.value)}
+                    className="w-full cursor-pointer bg-transparent text-[15px] font-medium text-ink focus:outline-none"
+                  >
+                    <option value="ANY">Any</option>
+                    <option value="2">2 BHK</option>
+                    <option value="3">3 BHK</option>
+                    <option value="4">4+ BHK</option>
+                  </select>
+                </span>
               </label>
-              <div className="relative">
-                <select
-                  value={bedrooms}
-                  onChange={(e) => setBedrooms(e.target.value)}
-                  className="w-full bg-slate-50 hover:bg-slate-100/70 focus:bg-white rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm text-slate-900 appearance-none focus:outline-none focus:ring-2 focus:ring-emerald-500 border border-slate-200 font-bold transition-all pr-8"
-                >
-                  <option value="ANY">Any BHK</option>
-                  <option value="2">2 BHK</option>
-                  <option value="3">3 BHK</option>
-                  <option value="4">4+ BHK</option>
-                </select>
-                <span className="material-symbols-outlined absolute right-3.5 top-3 text-slate-400 text-[18px] pointer-events-none">unfold_more</span>
-              </div>
-            </div>
-
-            <div>
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-sans text-xs sm:text-sm font-black py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-md shadow-emerald-600/20 border border-emerald-500/30 transition-all active:scale-[0.98] whitespace-nowrap h-[42px]"
+                data-testid="hero-search-submit"
+                className="btn-primary mt-1 h-14 rounded-2xl px-7 text-[15px] lg:mt-0"
               >
-                <span className="material-symbols-outlined text-[18px]">search</span>
-                <span>Search {selectedCity === 'Hyderabad' ? '4,500+' : '6,200+'} Homes</span>
+                <Search className="h-5 w-5" />
+                Search
               </button>
-            </div>
-          </form>
+            </form>
+          </div>
+
+          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/70">
+            {heroStats.map((s) => (
+              <span key={s.label}>
+                <span className="font-semibold text-white">{s.value}</span> {s.label}
+              </span>
+            ))}
+          </p>
         </div>
       </section>
 
@@ -843,6 +633,20 @@ export default function HomePage() {
           </div>
         )}
       </section>
+
+      <ValuationSection
+        selectedCity={selectedCity}
+        aiLocality={aiLocality}
+        setAiLocality={setAiLocality}
+        aiBhk={aiBhk}
+        setAiBhk={setAiBhk}
+        aiSqft={aiSqft}
+        setAiSqft={setAiSqft}
+        estimatedValue={estimatedValue}
+        projected1YrAppreciation={projected1YrAppreciation}
+        estimatedMonthlyRent={estimatedMonthlyRent}
+        onRequestReport={() => setShowAiModal(true)}
+      />
 
       {/* 5. FINANCIAL CONCIERGE WIDGET: INSTANT MORTGAGE EMI & ANNUAL YIELD CALCULATOR */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12 py-16 w-full">

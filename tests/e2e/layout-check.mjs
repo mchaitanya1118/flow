@@ -77,6 +77,29 @@ export const checks = [
     },
   },
   {
+    name: 'city-switch',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const sw = await page.$('[data-testid="city-switch"]');
+      if (!sw) return 'missing [data-testid="city-switch"]';
+      const clicked = await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('[data-testid="city-switch"] button')].find((b) =>
+          b.textContent.includes('Bengaluru'));
+        if (!btn) return false;
+        btn.click();
+        return true;
+      });
+      if (!clicked) return 'no Bengaluru button in city switch';
+      await new Promise((r) => setTimeout(r, 400));
+      const val = await page.$eval('[data-testid="hero-search-location"]', (i) => i.value + ' ' + i.placeholder)
+        .catch(() => null);
+      await page.evaluate(() => localStorage.removeItem('estateflow_city'));
+      if (val === null) return 'missing [data-testid="hero-search-location"]';
+      return val.includes('Bengaluru') ? null : `location input did not switch: "${val}"`;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
