@@ -3,12 +3,22 @@
 import React, { useState, useEffect } from 'react';
 import { MessageCircle, X, Send, Phone, ShieldCheck, Sparkles, Bot } from 'lucide-react';
 import { buildWhatsAppLink, WHATSAPP_QUICK_TOPICS } from '../lib/whatsapp';
-import { VoiceAdvisorModal } from './VoiceAdvisorModal';
+import dynamic from 'next/dynamic';
+
+// The voice advisor is large and rarely opened: load its code on first open only.
+const VoiceAdvisorModal = dynamic(() => import('./VoiceAdvisorModal').then((m) => m.VoiceAdvisorModal), {
+  ssr: false,
+});
 
 export function WhatsAppWidget() {
   const [mounted, setMounted] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isVoiceAdvisorOpen, setIsVoiceAdvisorOpen] = useState(false);
+  // Stays true after the first open so the modal can animate closed instead of unmounting.
+  const [voiceAdvisorLoaded, setVoiceAdvisorLoaded] = useState(false);
+  useEffect(() => {
+    if (isVoiceAdvisorOpen) setVoiceAdvisorLoaded(true);
+  }, [isVoiceAdvisorOpen]);
   const [customMsg, setCustomMsg] = useState('');
   const [isPhoneHovered, setIsPhoneHovered] = useState(false);
   const [isWaHovered, setIsWaHovered] = useState(false);
@@ -204,11 +214,13 @@ export function WhatsAppWidget() {
       </div>
 
       {/* LUXURY VOICE ADVISOR AI MODAL POPUP */}
-      <VoiceAdvisorModal
-        isOpen={isVoiceAdvisorOpen}
-        onClose={() => setIsVoiceAdvisorOpen(false)}
-        selectedCity={selectedCity}
-      />
+      {voiceAdvisorLoaded && (
+        <VoiceAdvisorModal
+          isOpen={isVoiceAdvisorOpen}
+          onClose={() => setIsVoiceAdvisorOpen(false)}
+          selectedCity={selectedCity}
+        />
+      )}
     </React.Fragment>
   );
 }

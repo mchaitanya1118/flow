@@ -120,6 +120,8 @@ export const checks = [
     run: async (page) => {
       const heroSrc = () =>
         page.$eval('[data-testid="hero-video"]', (v) => v.getAttribute('src')).catch(() => null);
+      // The video is deferred until after load + idle; wait for it to mount.
+      await page.waitForSelector('[data-testid="hero-video"][src]', { timeout: 10000 }).catch(() => {});
       const before = await heroSrc();
       if (!before) return 'missing [data-testid="hero-video"] with a src';
       await page.evaluate(() => {
@@ -137,6 +139,42 @@ export const checks = [
       }
       // No Bengaluru file yet: must fall back to the Hyderabad video, never a broken/blank hero.
       return after === before ? null : `expected fallback to "${before}", got "${after}"`;
+    },
+  },
+  {
+    name: 'nav-desktop',
+    widths: [1024, 1180, 1280, 1440],
+    path: '/',
+    run: async (page) => {
+      // Header row must not wrap, and its visible items must not overlap each other.
+      const r = await page.evaluate(() => {
+        const row = document.querySelector('header > div');
+        const kids = [...row.children].filter((k) => getComputedStyle(k).display !== 'none');
+        const rects = kids.map((k) => k.getBoundingClientRect());
+        const overlaps = rects.some((a, i) => rects.slice(i + 1).some((b) => a.right > b.left + 1));
+        const tall = [...row.querySelectorAll('a, button')].some(
+          (el) => el.offsetParent && el.getBoundingClientRect().height > 48);
+        return { overlaps, tall, h: Math.round(row.getBoundingClientRect().height) };
+      });
+      if (r.overlaps) return 'header items overlap';
+      if (r.tall) return 'a header link/button wrapped onto two lines';
+      // Tools mega menu (desktop only) must fit inside the viewport.
+      const tools = [];
+      for (const btn of await page.$$('header nav button[aria-expanded]')) {
+        if (await btn.evaluate((el) => !!el.offsetParent)) tools.push(btn);
+      }
+      if (tools.length) {
+        await tools[0].click();
+        await new Promise((res) => setTimeout(res, 300));
+        const box = await page.evaluate(() => {
+          const m = document.querySelector('header nav button[aria-expanded="true"] + div');
+          if (!m) return null;
+          const b = m.getBoundingClientRect();
+          return { l: Math.round(b.left), r: Math.round(b.right), iw: window.innerWidth };
+        });
+        if (box && (box.l < 0 || box.r > box.iw)) return `Tools menu spans ${box.l}..${box.r} in ${box.iw}px`;
+      }
+      return null;
     },
   },
   {

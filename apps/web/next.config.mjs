@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
+const isProd = process.env.NODE_ENV === 'production';
+
 const nextConfig = {
+  // Lets a production build run alongside `next dev` (NEXT_DIST_DIR=.next-prod).
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   output: 'standalone',
   compress: true,
   swcMinify: true,
@@ -44,15 +48,21 @@ const nextConfig = {
           },
         ],
       },
-      {
-        source: '/_next/static/:path*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
+      // Dev chunk names (e.g. app/layout.js) are not content-hashed, so an
+      // immutable cache would pin stale bundles in the browser. Production only.
+      ...(isProd
+        ? [
+            {
+              source: '/_next/static/:path*',
+              headers: [
+                {
+                  key: 'Cache-Control',
+                  value: 'public, max-age=31536000, immutable',
+                },
+              ],
+            },
+          ]
+        : []),
       {
         source: '/herovideo.mp4',
         headers: [

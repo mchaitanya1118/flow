@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -11,6 +11,8 @@ import {
 import { DEMO_PROPERTIES, DEMO_PROJECTS } from '../lib/mockData';
 import { ValuationSection } from '../components/home/ValuationSection';
 import { ListingCard } from '../components/home/ListingCard';
+import { HeroMedia } from '../components/home/HeroMedia';
+import { responsiveSrc } from '../lib/responsiveImage';
 import {
   TrendingUp,
   ShieldCheck,
@@ -57,52 +59,6 @@ function toSentenceCase(text: string) {
 
 export default function HomePage() {
   const router = useRouter();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-
-  // Guarantee 100% reliable autoplay across all browsers (Chrome, Safari, iOS, Firefox)
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-
-    el.setAttribute('muted', '');
-    el.setAttribute('playsinline', '');
-    el.setAttribute('webkit-playsinline', 'true');
-    el.setAttribute('autoplay', '');
-    el.defaultMuted = true;
-    el.muted = true;
-
-    const attemptPlay = () => {
-      if (el) {
-        el.muted = true;
-        const p = el.play();
-        if (p !== undefined) {
-          p.catch((err) => {
-            console.warn('Safari autoplay pending interaction:', err);
-          });
-        }
-      }
-    };
-
-    attemptPlay();
-
-    const handleUserInteraction = () => {
-      attemptPlay();
-      window.removeEventListener('pointerdown', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      window.removeEventListener('scroll', handleUserInteraction);
-    };
-
-    window.addEventListener('pointerdown', handleUserInteraction, { once: true });
-    window.addEventListener('touchstart', handleUserInteraction, { once: true });
-    window.addEventListener('scroll', handleUserInteraction, { once: true });
-
-    return () => {
-      window.removeEventListener('pointerdown', handleUserInteraction);
-      window.removeEventListener('touchstart', handleUserInteraction);
-      window.removeEventListener('scroll', handleUserInteraction);
-    };
-  }, []);
-
   // Multi-City State Management (Hyderabad vs Bengaluru)
   const [selectedCity, setSelectedCity] = useState<'Hyderabad' | 'Bengaluru'>('Hyderabad');
 
@@ -147,10 +103,8 @@ export default function HomePage() {
   const [cmsSubheading, setCmsSubheading] = useState(
     'Discover Telangana & Karnataka’s finest collection of 100% RERA-cleared luxury villas, high-rise penthouses, and commercial yields.'
   );
-  const [cmsHeroVideo, setCmsHeroVideo] = useState('/herovideo.mp4');
+  const [cmsHeroVideo, setCmsHeroVideo] = useState('/video/hero-hyderabad.mp4');
   const [cmsHeroVideoBengaluru, setCmsHeroVideoBengaluru] = useState('/herovideo-bengaluru.mp4');
-  // Video URLs that failed to load; those cities fall back to the default (Hyderabad) video.
-  const [failedVideos, setFailedVideos] = useState<string[]>([]);
   const [cmsVignetteOpacity, setCmsVignetteOpacity] = useState('65');
 
   // City Switcher Sync with Navbar and LocalStorage
@@ -316,15 +270,6 @@ export default function HomePage() {
   ];
 
   const cityVideo = selectedCity === 'Bengaluru' ? cmsHeroVideoBengaluru : cmsHeroVideo;
-  const heroVideo = failedVideos.includes(cityVideo) ? cmsHeroVideo : cityVideo;
-
-  // The video element remounts when the city's video changes; start playback on the new one.
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    el.muted = true;
-    el.play().catch(() => {});
-  }, [heroVideo]);
 
   const services = [
     { href: '/home-loans', label: 'Home loans', icon: Landmark },
@@ -371,25 +316,7 @@ export default function HomePage() {
     <div className="w-full bg-canvas text-ink antialiased">
       {/* 1. Hero with video and tabbed search */}
       <section className="relative isolate w-full overflow-hidden bg-ink text-white">
-        <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-          <video
-            key={heroVideo}
-            ref={videoRef}
-            data-testid="hero-video"
-            src={heroVideo}
-            onError={() => {
-              if (heroVideo !== cmsHeroVideo) setFailedVideos((f) => [...f, heroVideo]);
-            }}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="auto"
-            suppressHydrationWarning
-            className="h-full w-full scale-110 object-cover object-[center_70%]"
-          >
-          </video>
-        </div>
+        <HeroMedia videoUrl={cityVideo} fallbackUrl={cmsHeroVideo} />
 
         <div className="container-site pb-16 pt-14 sm:pb-24 sm:pt-20">
           <div className="max-w-3xl space-y-5 [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
@@ -744,9 +671,11 @@ export default function HomePage() {
                 className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl p-6 text-white sm:h-96 sm:p-8"
               >
                 <img
-                  src={c.image}
+                  {...responsiveSrc(c.image, [480, 800, 1200])}
+                  sizes="(min-width: 1024px) 560px, 100vw"
                   alt={c.name}
                   loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/40 to-transparent" />
