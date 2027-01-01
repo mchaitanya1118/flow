@@ -563,7 +563,8 @@ const checks = [
       const h2 = await page.evaluate(() => getComputedStyle(document.querySelector('h1 span')).color);
       if (!gold(h2)) return `hero heading second line is not gold (${h2})`;
       const tile = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="service-item"] > span')).backgroundColor);
-      if (!gold(tile)) return `service icon background is not gold (${tile})`;
+      const grey = (c) => { const m = c.match(/(\d+),\s*(\d+),\s*(\d+)/); return m && Math.max(+m[1], +m[2], +m[3]) - Math.min(+m[1], +m[2], +m[3]) < 8 && +m[1] < 250 && +m[1] > 150; };
+      if (!grey(tile)) return `service icon background should be grey (${tile})`;
       const badge = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="hero-tab-badge"]')).backgroundColor);
       if (!gold(badge)) return `FREE badge is not gold (${badge})`;
       return null;
