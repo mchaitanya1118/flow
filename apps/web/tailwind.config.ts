@@ -77,6 +77,7 @@ const config: Config = {
         canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
         line: 'rgb(var(--c-line) / <alpha-value>)',
         muted: 'rgb(var(--c-muted) / <alpha-value>)',
+        accent: { DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)', deep: 'rgb(var(--c-accent-deep) / <alpha-value>)' },
         // Monochrome: the old green "brand" scale now maps to greys.
         brand: {
           DEFAULT: '#171717',

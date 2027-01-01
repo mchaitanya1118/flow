@@ -480,7 +480,7 @@ export const checks = [
         };
         const bad = new Map();
         for (const el of document.querySelectorAll('body *')) {
-          if (el.closest('video,img,picture,[data-allow-colour]') || !el.getClientRects().length) continue;
+          if (el.closest('video,img,picture,[data-allow-colour],.btn-gold') || !el.getClientRects().length) continue;
           const cs = getComputedStyle(el);
           const fills = el instanceof SVGElement ? [cs.fill, cs.stroke] : [];
           for (const c of [cs.color, cs.backgroundColor, cs.borderTopColor, ...fills]) {
@@ -499,6 +499,49 @@ export const checks = [
       await new Promise((r) => setTimeout(r, 600));
       const auth = await scan();
       if (auth.length) return `coloured in sign-in popup: ${auth.join(' | ')}`;
+      return null;
+    },
+  },
+  {
+    name: 'hero-fit',
+    widths: [1280],
+    path: '/',
+    run: async (page) => {
+      for (const [w, h] of [[1280, 680], [1280, 720], [1366, 680], [1440, 780], [1440, 900], [1536, 760], [1920, 1080]]) {
+        await page.setViewport({ width: w, height: h });
+        await page.reload({ waitUntil: 'networkidle2' });
+        const r = await page.evaluate(() => {
+          const items = [...document.querySelectorAll('[data-testid="service-item"]')];
+          const panel = items[0].parentElement.getBoundingClientRect();
+          const header = document.querySelector('header').getBoundingClientRect();
+          const h1 = document.querySelector('h1').getBoundingClientRect();
+          return { panelBottom: panel.bottom, headerBottom: header.bottom, h1Top: h1.top, vh: innerHeight, scrollY };
+        });
+        if (r.panelBottom > r.vh) return `${w}x${h}: service icons cut off (${Math.round(r.panelBottom)} > ${r.vh})`;
+        if (r.vh - r.panelBottom > 48) return `${w}x${h}: first screen leaves a ${Math.round(r.vh - r.panelBottom)}px gap under the services`;
+        if (r.h1Top < r.headerBottom) return `${w}x${h}: heading hidden under header`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'logo-gold',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const r = await page.evaluate(() => {
+        const mark = document.querySelector('header [data-testid="brand-mark"]');
+        const frame = getComputedStyle(mark.querySelectorAll('path')[2]).fill;
+        const word = [...document.querySelectorAll('header span')].find((s) => s.textContent === 'Flow');
+        return { frame, word: word && getComputedStyle(word).color };
+      });
+      const gold = (c) => { const m = c && c.match(/(\d+),\s*(\d+),\s*(\d+)/); return m && +m[1] > 180 && +m[1] - +m[3] > 60; };
+      if (!gold(r.frame)) return `logo mark is not gold (${r.frame})`;
+      if (!gold(r.word)) return `"Flow" is not gold (${r.word})`;
+      const btn = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="hero-search-submit"]')).backgroundColor);
+      if (!gold(btn)) return `Search button is not gold (${btn})`;
+      const h2 = await page.evaluate(() => getComputedStyle(document.querySelector('h1 span')).color);
+      if (!gold(h2)) return `hero heading second line is not gold (${h2})`;
       return null;
     },
   },

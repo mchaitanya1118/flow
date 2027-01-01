@@ -386,20 +386,21 @@ export default function HomePage() {
 
   return (
     <div className="w-full bg-canvas text-ink antialiased">
-      {/* 1. Hero with video and tabbed search */}
-      <section className="relative isolate w-full overflow-hidden bg-ink text-white">
+      {/* 1. First screen: hero + services fill exactly the viewport below the 65px header (64 + border) */}
+      <div data-testid="first-screen" className="flex flex-col lg:min-h-[calc(100svh-4rem-1px)]">
+      <section className="relative isolate flex w-full flex-1 flex-col justify-center overflow-hidden bg-ink text-white">
         <HeroMedia videoUrl={cityVideo} fallbackUrl={cmsHeroVideo} />
 
-        <div className="container-site pb-16 pt-14 sm:pb-24 sm:pt-20">
-          <div className="max-w-3xl space-y-5 [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
+        <div className="container-site pb-16 pt-14 sm:pb-24 sm:pt-20 lg:pb-[clamp(2.5rem,7svh,6rem)] lg:pt-[clamp(1.25rem,5svh,4rem)]">
+          <div className="max-w-3xl space-y-5 lg:space-y-[clamp(0.75rem,2.2svh,1.25rem)] [text-shadow:0_2px_16px_rgba(0,0,0,0.55)]">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink/40 px-3.5 py-1.5 text-sm font-medium text-gold backdrop-blur">
               <ShieldCheck className="h-4 w-4" />
               {toSentenceCase(cmsBadgeText)}
             </p>
-            <h1 className="h-display text-white">
+            <h1 className="h-display text-white lg:!text-[clamp(2.25rem,min(5vw,8svh),4rem)]">
               {cmsHeading1}
               <br />
-              <span className="text-gold">{cmsHeading2}</span>
+              <span data-allow-colour className="text-accent">{cmsHeading2}</span>
             </h1>
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-white/85 sm:text-lg">
               <span>Verified homes across {selectedCity}, from search to keys.</span>
@@ -411,7 +412,7 @@ export default function HomePage() {
           </div>
 
           {/* Tabbed search */}
-          <div className="mt-10 max-w-4xl">
+          <div className="mt-10 max-w-4xl lg:mt-[clamp(1rem,4svh,2.5rem)]">
             <div className="flex gap-1 overflow-x-auto pt-3 [scrollbar-width:none]" role="tablist" aria-label="Search type">
               {searchTabs.map((tab) => (
                 <button
@@ -476,7 +477,7 @@ export default function HomePage() {
             </form>
           </div>
 
-          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
+          <p className="mt-6 lg:mt-[clamp(0.75rem,2.5svh,1.5rem)] flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.6)]">
             {heroStats.map((s) => (
               <span key={s.label}>
                 <span className="font-bold text-white">{s.value}</span> {s.label}
@@ -488,7 +489,7 @@ export default function HomePage() {
 
       {/* Services */}
       <section className="container-site relative z-10 -mt-6 sm:-mt-8" aria-label="Services">
-        <div className="panel grid grid-cols-4 gap-y-6 !py-6 sm:grid-cols-8">
+        <div className="panel grid grid-cols-4 gap-y-6 !py-6 sm:grid-cols-8 lg:!py-[clamp(0.875rem,2.6svh,1.5rem)]">
           {services.map((svc) => (
             <button
               key={svc.id}
@@ -498,7 +499,7 @@ export default function HomePage() {
               aria-haspopup="dialog"
               className="group flex flex-col items-center gap-2 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-tint transition-colors group-hover:bg-gold sm:h-14 sm:w-14">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-tint transition-colors group-hover:bg-gold sm:h-14 sm:w-14 lg:h-[clamp(2.75rem,7svh,3.5rem)] lg:w-[clamp(2.75rem,7svh,3.5rem)]">
                 <svc.icon className="h-6 w-6 text-ink" />
               </span>
               <span className="text-xs font-medium leading-tight text-ink sm:text-sm">{svc.label}</span>
@@ -506,6 +507,7 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+      </div>
 
       {/* 4. Featured listings */}
       <section className="container-site mt-6" aria-labelledby="listings-heading">
