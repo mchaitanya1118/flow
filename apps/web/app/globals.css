@@ -3,8 +3,38 @@
 @tailwind utilities;
 
 @layer base {
+  html,
   body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans selection:bg-emerald-600 selection:text-white;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased font-sans selection:bg-gold selection:text-ink;
+  }
+}
+
+/* EstateFlow design system (2027 refresh) */
+@layer components {
+  .container-site {
+    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+  }
+  .eyebrow {
+    @apply text-sm font-medium text-gold-deep;
+  }
+  .h-display {
+    @apply font-serif font-semibold leading-[1.1] tracking-tight;
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+  }
+  .h-section {
+    @apply font-serif text-3xl font-semibold leading-tight tracking-tight text-ink sm:text-4xl;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/15 bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
   }
 }
 

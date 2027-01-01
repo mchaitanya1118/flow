@@ -106,7 +106,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body className={`${plusJakartaSans.className} bg-surface font-body-md text-on-surface antialiased flex min-h-screen flex-col selection:bg-primary-fixed selection:text-on-primary-fixed`} suppressHydrationWarning>
+      <body className={`${plusJakartaSans.className} bg-canvas font-sans text-ink antialiased flex min-h-screen flex-col selection:bg-gold selection:text-ink`} suppressHydrationWarning>
         <OrganizationJsonLd />
         <WebsiteJsonLd />
         <Navbar />
