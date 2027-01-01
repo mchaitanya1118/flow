@@ -722,6 +722,27 @@ const checks = [
     },
   },
   {
+    name: 'menu-grey',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const r = await page.evaluate(() => {
+        const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+        const header = document.querySelector('header');
+        const bg = rgb(getComputedStyle(header).backgroundColor);
+        const texts = [...header.querySelectorAll('a, button, span')].filter((e) => e.offsetParent && e.childElementCount === 0 && e.textContent.trim() && !e.closest('[data-allow-colour], .btn-gold'))
+          .map((e) => ({ t: e.textContent.trim(), c: rgb(getComputedStyle(e).color) }));
+        const wing = header.querySelector('[data-testid="brand-mark"] path');
+        return { bg, light: texts.filter((x) => x.c[0] > 150).map((x) => x.t), wing: wing && rgb(getComputedStyle(wing).fill) };
+      });
+      const [r0, g0, b0] = r.bg;
+      if (!(r0 > 225 && r0 < 250 && Math.max(r0, g0, b0) - Math.min(r0, g0, b0) < 6)) return `menu bar should be light grey (rgb ${r.bg.join(',')})`;
+      if (r.light.length) return `light text on the grey bar: ${r.light.slice(0, 4).join(', ')}`;
+      if (!r.wing || r.wing[0] > 120) return `logo doorway wing should be dark on the grey bar (${r.wing})`;
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

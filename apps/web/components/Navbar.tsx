@@ -182,7 +182,7 @@ export const Navbar: React.FC = () => {
     <>
       <header
         className={`sticky top-0 z-[100] w-full border-b transition-colors duration-300 ${
-          isScrolled ? 'border-white/10 bg-ink/95 backdrop-blur-xl' : 'border-transparent bg-ink'
+          isScrolled ? 'border-line bg-gold-tint/95 backdrop-blur-xl' : 'border-line bg-gold-tint'
         }`}
         suppressHydrationWarning
       >
@@ -190,7 +190,7 @@ export const Navbar: React.FC = () => {
           {/* Logo & city */}
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EstateFlow home">
-              <Logo />
+              <Logo tone="onLight" />
             </Link>
 
             <div className="relative hidden sm:block">
@@ -198,11 +198,11 @@ export const Navbar: React.FC = () => {
                 type="button"
                 onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
                 aria-expanded={isCityDropdownOpen}
-                className="flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+                className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-line"
               >
-                <MapPin className="h-3.5 w-3.5 text-gold" />
+                <MapPin className="h-3.5 w-3.5 text-muted" />
                 <span>{selectedCity}</span>
-                <ChevronDown className={`h-3.5 w-3.5 text-white/60 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown className={`h-3.5 w-3.5 text-muted transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isCityDropdownOpen && (
@@ -240,7 +240,7 @@ export const Navbar: React.FC = () => {
               <Link
                 key={link.href}
                 href={link.href}
-                className="rounded-full px-3.5 py-2 text-sm font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-white hover:text-ink"
               >
                 {link.label}
               </Link>
@@ -252,11 +252,11 @@ export const Navbar: React.FC = () => {
                 onClick={() => setIsMoreDropdownOpen(!isMoreDropdownOpen)}
                 aria-expanded={isMoreDropdownOpen}
                 className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
-                  isMoreDropdownOpen ? 'bg-white/15 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  isMoreDropdownOpen ? 'bg-white text-ink' : 'text-ink/75 hover:bg-white hover:text-ink'
                 }`}
               >
                 Tools
-                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isMoreDropdownOpen ? 'rotate-180 text-gold' : ''}`} />
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isMoreDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {isMoreDropdownOpen && (
@@ -296,7 +296,7 @@ export const Navbar: React.FC = () => {
 
           {/* Desktop actions */}
           <div className="hidden items-center gap-2 xl:flex">
-            <Link href="/post-property" className="inline-flex items-center gap-2 rounded-lg border border-gold/70 px-3.5 py-2 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-ink">
+            <Link href="/post-property" className="inline-flex items-center gap-2 rounded-lg border border-ink/25 px-3.5 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink hover:bg-ink hover:text-white">
               <PlusCircle className="h-4 w-4" />
               Post property
             </Link>
@@ -307,7 +307,7 @@ export const Navbar: React.FC = () => {
                   type="button"
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
                   aria-expanded={isUserDropdownOpen}
-                  className="flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-3.5 text-sm font-medium text-white transition-colors hover:bg-white/15"
+                  className="flex items-center gap-2 rounded-full bg-white py-1.5 pl-1.5 pr-3.5 text-sm font-medium text-ink shadow-sm transition-colors hover:bg-line"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gold text-xs font-bold text-ink">
                     {currentUser.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U'}
@@ -364,7 +364,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white xl:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-ink shadow-sm xl:hidden"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

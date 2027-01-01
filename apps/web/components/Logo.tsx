@@ -4,6 +4,8 @@
  * place colour appears in the otherwise black/white/grey site.
  */
 export const LOGO_GOLD = '#d9b26e'; // same as --c-accent in globals.css
+/** Deeper gold for text on light backgrounds (same as --c-accent-deep). */
+export const LOGO_GOLD_DEEP = '#c49a52';
 
 export function LogoMark({ size = 36, className = 'text-gold-tint' }: { size?: number; className?: string }) {
   return (
@@ -18,13 +20,14 @@ export function LogoMark({ size = 36, className = 'text-gold-tint' }: { size?: n
   );
 }
 
-/** Mark + "EstateFlow" wordmark, for dark backgrounds. */
-export function Logo({ size = 36 }: { size?: number }) {
+/** Mark + "EstateFlow" wordmark. `onLight` makes the wing and "Estate" black for light backgrounds. */
+export function Logo({ size = 36, tone = 'onDark' }: { size?: number; tone?: 'onDark' | 'onLight' }) {
+  const dark = tone === 'onLight';
   return (
     <span className="flex items-center gap-2.5">
-      <LogoMark size={size} />
-      <span className="text-xl font-extrabold tracking-tight text-white">
-        Estate<span data-allow-colour style={{ color: LOGO_GOLD }}>Flow</span>
+      <LogoMark size={size} className={dark ? 'text-ink' : 'text-gold-tint'} />
+      <span className={`text-xl font-extrabold tracking-tight ${dark ? 'text-ink' : 'text-white'}`}>
+        Estate<span data-allow-colour style={{ color: dark ? LOGO_GOLD_DEEP : LOGO_GOLD }}>Flow</span>
       </span>
     </span>
   );
