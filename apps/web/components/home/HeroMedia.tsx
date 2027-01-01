@@ -15,11 +15,19 @@ const HYDERABAD: Variant = {
   poster: '/video/hero-hyderabad.jpg',
 };
 
+const BENGALURU: Variant = {
+  desktop: '/video/hero-bengaluru.mp4',
+  mobile: '/video/hero-bengaluru-mobile.mp4',
+  poster: '/video/hero-bengaluru.jpg',
+};
+
 // Optimised encodes for known hero videos. The legacy 32 MB '/herovideo.mp4' (still the CMS
 // default in older saved settings) maps to its trimmed, compressed version.
 const KNOWN: Record<string, Variant> = {
   '/herovideo.mp4': HYDERABAD,
   '/video/hero-hyderabad.mp4': HYDERABAD,
+  '/herovideo-bengaluru.mp4': BENGALURU,
+  '/video/hero-bengaluru.mp4': BENGALURU,
 };
 
 // Unknown URLs (e.g. a new Bengaluru clip or a CMS-supplied URL) play as-is for both sizes and

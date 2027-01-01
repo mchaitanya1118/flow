@@ -10,7 +10,7 @@ let cmsConfig = {
 
   // 2. Hero Section Media & Typography
   heroVideoUrl: '/video/hero-hyderabad.mp4',
-  heroVideoUrlBengaluru: '/herovideo-bengaluru.mp4',
+  heroVideoUrlBengaluru: '/video/hero-bengaluru.mp4',
   vignetteOpacity: '65',
   heroBadgeText: "INDIA'S PREMIER SOVEREIGN REAL ESTATE MARKETPLACE",
   heroHeadingLine1: 'Architectural Mastery',

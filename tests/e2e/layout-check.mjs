@@ -131,7 +131,7 @@ export const checks = [
       });
       await new Promise((r) => setTimeout(r, 2500));
       const after = await heroSrc();
-      const res = await fetch(new URL('/herovideo-bengaluru.mp4', page.url()), { method: 'HEAD' });
+      const res = await fetch(new URL('/video/hero-bengaluru.mp4', page.url()), { method: 'HEAD' });
       const hasBengaluruFile = res.ok && (res.headers.get('content-type') || '').includes('video');
       await page.evaluate(() => localStorage.removeItem('estateflow_city'));
       if (hasBengaluruFile) {

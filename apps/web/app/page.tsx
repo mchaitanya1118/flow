@@ -104,7 +104,7 @@ export default function HomePage() {
     'Discover Telangana & Karnataka’s finest collection of 100% RERA-cleared luxury villas, high-rise penthouses, and commercial yields.'
   );
   const [cmsHeroVideo, setCmsHeroVideo] = useState('/video/hero-hyderabad.mp4');
-  const [cmsHeroVideoBengaluru, setCmsHeroVideoBengaluru] = useState('/herovideo-bengaluru.mp4');
+  const [cmsHeroVideoBengaluru, setCmsHeroVideoBengaluru] = useState('/video/hero-bengaluru.mp4');
   const [cmsVignetteOpacity, setCmsVignetteOpacity] = useState('65');
 
   // City Switcher Sync with Navbar and LocalStorage
