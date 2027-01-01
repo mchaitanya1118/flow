@@ -285,7 +285,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Desktop links */}
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
             {primaryNavLinks.map((link) => (
               <Link
                 key={link.href}
@@ -311,7 +311,7 @@ export const Navbar: React.FC = () => {
 
               {isMoreDropdownOpen && (
                 <div
-                  className="absolute left-1/2 z-[100] mt-3 w-[860px] -translate-x-1/2 rounded-3xl border border-line bg-white p-7 shadow-lift"
+                  className="fixed left-1/2 top-[4.5rem] z-[100] w-[min(860px,calc(100vw-2rem))] -translate-x-1/2 rounded-3xl border border-line bg-white p-7 shadow-lift"
                   onMouseLeave={() => setIsMoreDropdownOpen(false)}
                 >
                   <div className="grid grid-cols-3 gap-8">
@@ -345,7 +345,7 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Desktop actions */}
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden items-center gap-2 xl:flex">
             <Link href="/post-property" className="inline-flex items-center gap-2 rounded-lg border border-gold/70 px-3.5 py-2 text-sm font-semibold text-gold transition-colors hover:bg-gold hover:text-ink">
               <PlusCircle className="h-4 w-4" />
               Post property
@@ -414,7 +414,7 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-expanded={isMobileMenuOpen}
             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white lg:hidden"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white xl:hidden"
           >
             {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -424,7 +424,7 @@ export const Navbar: React.FC = () => {
         {isMobileMenuOpen && (
           <div
             data-testid="nav-menu-panel"
-            className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden"
+            className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line bg-white xl:hidden"
           >
             <div className="container-site space-y-6 py-5">
               <div className="flex gap-2 sm:hidden">
