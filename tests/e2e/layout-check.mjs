@@ -178,6 +178,28 @@ export const checks = [
     },
   },
   {
+    name: 'hero-tab-badge',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      // The "Free" badge on the Post property tab must not be clipped by the scrolling tab row.
+      const r = await page.evaluate(() => {
+        const badge = document.querySelector('[data-testid="hero-tab-badge"]');
+        if (!badge) return 'missing';
+        const b = badge.getBoundingClientRect();
+        for (let p = badge.parentElement; p && p !== document.body; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (cs.overflowX !== 'visible' || cs.overflowY !== 'visible') {
+            const c = p.getBoundingClientRect();
+            if (b.top < c.top - 0.5 || b.bottom > c.bottom + 0.5) return `clipped: badge ${Math.round(b.top)}..${Math.round(b.bottom)}, container ${Math.round(c.top)}..${Math.round(c.bottom)}`;
+          }
+        }
+        return null;
+      });
+      return r === 'missing' ? 'missing [data-testid="hero-tab-badge"]' : r;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

@@ -340,7 +340,7 @@ export default function HomePage() {
 
           {/* Tabbed search */}
           <div className="mt-10 max-w-4xl">
-            <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Search type">
+            <div className="flex gap-1 overflow-x-auto pt-3 [scrollbar-width:none]" role="tablist" aria-label="Search type">
               {searchTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -363,7 +363,7 @@ export default function HomePage() {
                 className="relative shrink-0 rounded-t-xl border border-b-0 border-white/10 bg-ink/50 px-4 py-3 text-sm font-semibold text-white/75 backdrop-blur transition-colors hover:text-white sm:px-6"
               >
                 Post property
-                <span className="absolute -top-2 right-2 rounded bg-gold px-1.5 text-[10px] font-bold leading-4 text-ink">Free</span>
+                <span data-testid="hero-tab-badge" className="absolute -top-2.5 right-3 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-ink shadow-sm">Free</span>
               </Link>
             </div>
 
