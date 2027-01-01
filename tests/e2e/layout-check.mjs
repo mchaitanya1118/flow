@@ -200,6 +200,27 @@ export const checks = [
     },
   },
   {
+    name: 'brand-logo',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const r = await page.evaluate(async () => {
+        for (const where of ['header', 'footer']) {
+          const m = document.querySelector(`${where} [data-testid="brand-mark"]`);
+          if (!m || m.tagName.toLowerCase() !== 'svg') return `no svg brand mark in ${where}`;
+          const b = m.getBoundingClientRect();
+          if (b.width < 28 || b.width > 48) return `${where} mark is ${Math.round(b.width)}px wide`;
+        }
+        const icon = document.querySelector('link[rel="icon"]');
+        if (!icon) return 'no favicon link';
+        const res = await fetch(icon.href);
+        if (!res.ok) return `favicon ${icon.getAttribute('href')} -> ${res.status}`;
+        return null;
+      });
+      return r;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

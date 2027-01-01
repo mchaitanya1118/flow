@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { LogoMark } from './Logo';
 import { MessageCircle, ShieldCheck } from 'lucide-react';
 
 const columns = [
@@ -47,10 +48,8 @@ export const Footer: React.FC = () => {
       <div className="container-site pb-10 pt-16 sm:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-10">
           <div className="max-w-sm space-y-5">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-base font-extrabold text-ink">
-                E
-              </span>
+            <Link href="/" className="flex items-center gap-2.5" aria-label="EstateFlow home">
+              <LogoMark size={40} />
               <span className="text-2xl font-extrabold tracking-tight text-white">
                 Estate<span className="text-gold">Flow</span>
               </span>

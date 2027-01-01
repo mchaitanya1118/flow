@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { Logo } from './Logo';
 import Link from 'next/link';
 import { Button, Modal, Input } from '@estateflow/ui';
 import {
@@ -235,12 +236,7 @@ export const Navbar: React.FC = () => {
           {/* Logo & city */}
           <div className="flex min-w-0 items-center gap-3">
             <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EstateFlow home">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-base font-extrabold text-ink">
-                E
-              </span>
-              <span className="text-xl font-extrabold tracking-tight text-white">
-                Estate<span className="text-gold">Flow</span>
-              </span>
+              <Logo />
             </Link>
 
             <div className="relative hidden sm:block">
