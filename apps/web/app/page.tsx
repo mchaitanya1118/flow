@@ -232,7 +232,7 @@ export default function HomePage() {
     if (inventoryTab === 'COMMERCIAL' && p.transactionType !== 'COMMERCIAL') return false;
     if (inventoryTab === 'RENT' && p.transactionType !== 'RENT') return false;
     return true;
-  });
+  }).slice(0, 6); // homepage shows a few; the Buy page has the rest
 
   const filteredProjects = DEMO_PROJECTS.filter((proj) => proj.city === selectedCity);
 

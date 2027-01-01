@@ -30,7 +30,7 @@
 /* EstateFlow design system (2027 refresh) */
 @layer components {
   .container-site {
-    @apply mx-auto w-full max-w-site px-5 sm:px-8;
+    @apply mx-auto w-full px-5 sm:px-8 lg:px-12 2xl:px-16;
   }
   .eyebrow {
     @apply text-sm font-medium text-gold-deep;

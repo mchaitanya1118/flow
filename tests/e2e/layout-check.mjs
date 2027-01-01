@@ -570,6 +570,157 @@ const checks = [
     },
   },
   {
+    name: 'buy-page',
+    widths: [1440],
+    path: '/search?transactionType=BUY&city=Hyderabad',
+    run: async (page) => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const state = () => page.evaluate(() => ({
+        h1: document.querySelector('h1')?.textContent || '',
+        count: document.querySelector('[data-testid="result-count"]')?.textContent || '',
+        cards: [...document.querySelectorAll('[data-testid="result-card"]')].map((c) => ({ price: +c.dataset.price, text: c.textContent })),
+        url: location.search,
+      }));
+      let s = await state();
+      if (!/Hyderabad/.test(s.h1)) return `heading should name the city, got "${s.h1}"`;
+      if (s.cards.length < 10) return `expected at least 10 result cards, got ${s.cards.length}`;
+      const total = +(s.count.match(/\d+/) || [0])[0];
+      if (total < s.cards.length) return `result count "${s.count}" is below the cards shown`;
+      if (!(await page.$('[data-testid="search-filters"]'))) return 'missing left filters';
+      if (!(await page.$('[data-testid="new-projects-strip"]'))) return 'missing new projects strip';
+      for (const sel of ['[data-testid="sort"]', '[data-testid="quick-pills"]', '[data-testid="breadcrumb"]']) if (!(await page.$(sel))) return `missing ${sel}`;
+      const btns = await page.$$eval('[data-testid="result-card"]:first-child button, [data-testid="result-card"]:first-child a', (els) => els.map((e) => e.getAttribute('aria-label') || e.textContent.trim()));
+      for (const want of [/contact/i, /whatsapp/i, /shortlist/i, /compare/i]) if (!btns.some((b) => want.test(b))) return `card is missing a ${want.source} action`;
+
+      // Show more
+      if (total > s.cards.length) {
+        await page.click('[data-testid="show-more"]'); await wait(300);
+        const more = (await state()).cards.length;
+        if (more <= s.cards.length) return 'Show more did not load more homes';
+      }
+      // BHK filter (sidebar chip) updates URL and results
+      await page.evaluate(() => [...document.querySelectorAll('[data-testid="search-filters"] button')].find((b) => b.textContent.trim() === '3 BHK').click());
+      await wait(400); s = await state();
+      if (!/bhk=3/.test(s.url)) return `BHK filter not in URL (${s.url})`;
+      if (!s.cards.length || s.cards.some((c) => !/3 BHK/.test(c.text))) return 'BHK filter shows non-3 BHK homes';
+      // Sort by price low to high
+      await page.click('[data-testid="sort"]');
+      await page.evaluate(() => [...document.querySelectorAll('[role="option"]')].find((o) => /low to high/i.test(o.textContent)).click());
+      await wait(400); s = await state();
+      const prices = s.cards.map((c) => c.price);
+      if (prices.join() !== [...prices].sort((a, b) => a - b).join()) return `not sorted by price: ${prices.join(',')}`;
+      // Quick pill
+      await page.evaluate(() => [...document.querySelectorAll('[data-testid="quick-pills"] button')].find((b) => /owner/i.test(b.textContent)).click());
+      await wait(300);
+      if (!/pill=OWNER/.test((await state()).url)) return 'quick pill not applied';
+      // Clear all, then switch city
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /clear all/i.test(b.textContent)).click());
+      await wait(300);
+      if (/bhk=|pill=/.test((await state()).url)) return 'Clear all left filters in the URL';
+      await chooseCity(page, 'Bengaluru'); await wait(500); s = await state();
+      if (!/Bengaluru/.test(s.h1) || !/city=Bengaluru/.test(s.url)) return `city switch failed (${s.h1} / ${s.url})`;
+      if (s.cards.some((c) => /Hyderabad/.test(c.text))) return 'Hyderabad homes shown after choosing Bengaluru';
+      // Contact opens the enquiry popup
+      await page.evaluate(() => [...document.querySelectorAll('[data-testid="result-card"] button')].find((b) => /contact/i.test(b.textContent)).click());
+      if (!(await page.waitForSelector('[role="dialog"] form', { timeout: 2000 }).catch(() => null))) return 'Contact did not open the enquiry popup';
+      return null;
+    },
+  },
+  {
+    name: 'buy-page-layout',
+    widths: [1280, 1440],
+    path: '/search?transactionType=BUY&city=Hyderabad',
+    run: async (page) => {
+      const r = await page.evaluate(() => {
+        const card = document.querySelector('[data-testid="result-card"]');
+        const cut = [...card.querySelectorAll('dd, dt, h2, p')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent.trim());
+        const price = card.querySelector('[data-testid="result-price"]');
+        const heart = card.querySelector('[aria-label="Shortlist"]');
+        const img = card.querySelector('img');
+        const inPhoto = heart && img && (() => { const a = heart.getBoundingClientRect(), b = img.getBoundingClientRect(); return a.left >= b.left && a.right <= b.right && a.top >= b.top && a.bottom <= b.bottom; })();
+        return {
+          w: card.getBoundingClientRect().width, cut,
+          priceLines: price ? Math.round(price.getBoundingClientRect().height / parseFloat(getComputedStyle(price).lineHeight)) : 0,
+          inPhoto, summary: !!document.querySelector('[data-testid="city-summary"]'),
+          budgetStrip: !!document.querySelector('[data-testid="budget-strip"]'),
+          viewNumber: [...card.querySelectorAll('button')].some((b) => /view number/i.test(b.textContent)),
+        };
+      });
+      if (r.w < 700) return `result cards are too narrow (${Math.round(r.w)}px)`;
+      if (r.cut.length) return `card text is cut off: ${r.cut.slice(0, 3).join(' | ')}`;
+      if (r.priceLines !== 1) return `price wraps onto ${r.priceLines} lines`;
+      if (!r.inPhoto) return 'shortlist heart should sit on the photo';
+      if (!r.viewNumber) return 'card is missing "View number"';
+      if (!r.summary) return 'missing city summary paragraph';
+      if (!r.budgetStrip) return 'missing budget tiles between results';
+      return null;
+    },
+  },
+  {
+    name: 'buy-hub',
+    widths: [390, 1440],
+    path: '/search?transactionType=BUY',
+    run: async (page) => {
+      await page.evaluate(() => localStorage.setItem('estateflow_city', 'Bengaluru'));
+      await page.reload({ waitUntil: 'networkidle2' });
+      const r = await page.evaluate(() => ({
+        h1: document.querySelector('h1')?.textContent || '',
+        tiles: [...document.querySelectorAll('[data-testid="city-tile"]')].map((t) => t.textContent),
+        sections: ['hub-search', 'type-links', 'featured-projects', 'hub-localities', 'hub-tools', 'hub-faq'].filter((id) => !document.querySelector(`[data-testid="${id}"]`)),
+        cards: document.querySelectorAll('[data-testid="result-card"]').length,
+        wide: document.documentElement.scrollWidth - innerWidth,
+      }));
+      if (!/find/i.test(r.h1)) return `hub heading should invite a search, got "${r.h1}"`;
+      if (r.cards) return 'hub should not list results before a city is chosen';
+      if (r.tiles.length < 2 || !r.tiles.some((t) => /Hyderabad/.test(t))) return `expected city tiles, got ${r.tiles.length}`;
+      if (r.sections.length) return `hub is missing: ${r.sections.join(', ')}`;
+      if (r.wide > 1) return `hub scrolls sideways by ${r.wide}px`;
+      // Type links lead to the city page with a type filter
+      const href = await page.$eval('[data-testid="type-links"] a', (a) => a.getAttribute('href'));
+      if (!/city=/.test(href) || !/type=/.test(href)) return `type link should filter by city and type (${href})`;
+      // Hub search goes to the city page with the text
+      await page.type('[data-testid="hub-search"] input', 'Kondapur');
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => /city=/.test(location.search), { timeout: 5000 }).catch(() => {});
+      const url = await page.evaluate(() => location.search);
+      if (!/city=Hyderabad/.test(url) || !/q=Kondapur/.test(url)) return `hub search should open Kondapur in Hyderabad (${url})`;
+      // City tile opens the city page
+      await page.goBack({ waitUntil: 'networkidle2' });
+      await page.evaluate(() => [...document.querySelectorAll('[data-testid="city-tile"]')].find((t) => /Bengaluru/.test(t.textContent)).click());
+      await page.waitForFunction(() => /city=Bengaluru/.test(location.search), { timeout: 5000 }).catch(() => {});
+      const h1 = await page.$eval('h1', (h) => h.textContent).catch(() => '');
+      if (!/Bengaluru/.test(h1)) return `city tile did not open the Bengaluru page ("${h1}")`;
+      return null;
+    },
+  },
+  {
+    name: 'buy-page-mobile',
+    widths: [390],
+    path: '/search?transactionType=BUY&city=Hyderabad',
+    run: async (page) => {
+      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      if (wide > 1) return `page scrolls sideways by ${wide}px`;
+      const sidebarVisible = await page.$eval('[data-testid="search-filters"]', (e) => !!e.offsetParent).catch(() => false);
+      if (sidebarVisible) return 'left filters should be hidden on phones';
+      const cards = await page.$$('[data-testid="result-card"]');
+      if (cards.length < 10) return `expected results on phone, got ${cards.length}`;
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.offsetParent && /^filters/i.test(b.textContent.trim())).click());
+      const sheet = await page.waitForSelector('[role="dialog"] [data-testid="search-filters"]', { timeout: 2000 }).catch(() => null);
+      if (!sheet) return 'Filters button did not open the filter sheet';
+      return null;
+    },
+  },
+  {
+    name: 'full-width',
+    widths: [1920],
+    path: '/',
+    run: async (page) => {
+      const { r, vw } = await page.evaluate(() => ({ vw: innerWidth, r: [...document.querySelectorAll('.container-site')].filter((e) => e.offsetParent).map((e) => Math.round(e.getBoundingClientRect().width)) }));
+      const narrow = r.filter((w) => w < vw * 0.9);
+      return narrow.length ? `${narrow.length} section(s) are not full width at 1920px (e.g. ${narrow[0]}px)` : null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
