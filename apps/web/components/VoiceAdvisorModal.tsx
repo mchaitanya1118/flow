@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useDograhCall, type TranscriptEntry } from '../lib/useDograhCall';
 import {
+  AlertTriangle,
   ArrowLeft,
   Phone,
   PhoneOff,
@@ -46,16 +48,89 @@ const LEFT_SLIDES = [
   },
 ];
 
+/** Auto-scrolling chat feed for the live Dograh conversation. */
+const TranscriptFeed: React.FC<{
+  entries: TranscriptEntry[];
+  isBotSpeaking?: boolean;
+  live?: boolean;
+  className?: string;
+}> = ({ entries, isBotSpeaking = false, live = false, className = '' }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+  }, [entries, isBotSpeaking]);
+
+  const lastIsAi = entries[entries.length - 1]?.role === 'ai';
+
+  return (
+    <div
+      ref={scrollRef}
+      className={`p-4 rounded-2xl bg-[#0f0f0f] border border-[#262626] overflow-y-auto space-y-3 text-xs font-sans scroll-smooth ${className}`}
+      aria-live="polite"
+      aria-label="Conversation transcript"
+    >
+      {entries.length === 0 && (
+        <div className="flex items-center gap-2 text-slate-500 font-mono text-[11px]">
+          {live && <span className="w-1.5 h-1.5 rounded-full bg-[#d4d4d4] animate-pulse" />}
+          <span>{live ? 'Ava is joining — say hello when you\'re ready…' : 'No conversation was captured.'}</span>
+        </div>
+      )}
+
+      {entries.map((msg) => (
+        <div
+          key={msg.id}
+          className={`flex flex-col gap-1 animate-in fade-in slide-in-from-bottom-1 duration-200 ${
+            msg.role === 'user' ? 'items-end' : 'items-start'
+          }`}
+        >
+          <span className="text-[9px] font-mono uppercase tracking-[0.2em] text-slate-500 px-1">
+            {msg.role === 'user' ? 'You' : 'Ava'}
+          </span>
+          <div
+            className={`p-3 rounded-2xl max-w-[85%] transition-opacity ${
+              msg.role === 'user'
+                ? `bg-[#d4d4d4] text-[#0a0a0a] font-semibold rounded-tr-none ${msg.final ? '' : 'opacity-70 italic'}`
+                : 'bg-[#0c0c0c] text-slate-200 border border-[#262626] rounded-tl-none'
+            }`}
+          >
+            <p className="leading-relaxed whitespace-pre-wrap">{msg.text}</p>
+          </div>
+        </div>
+      ))}
+
+      {/* Typing dots while Ava is speaking but no words have streamed yet */}
+      {live && isBotSpeaking && !lastIsAi && (
+        <div className="flex items-start">
+          <div className="px-3 py-2.5 rounded-2xl rounded-tl-none bg-[#0c0c0c] border border-[#262626] flex gap-1">
+            {[0, 150, 300].map((d) => (
+              <span
+                key={d}
+                className="w-1.5 h-1.5 rounded-full bg-[#d4d4d4] animate-bounce"
+                style={{ animationDelay: `${d}ms` }}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
   isOpen,
   onClose,
   selectedCity = 'HYDERABAD',
 }) => {
   const [callStage, setCallStage] = useState<'welcome' | 'calling' | 'on_call' | 'after_call'>('welcome');
-  const [isMuted, setIsMuted] = useState(false);
   const [callDuration, setCallDuration] = useState(0);
-  const [transcript, setTranscript] = useState<Array<{ sender: 'ai' | 'user'; text: string }>>([]);
   const [waveHeights, setWaveHeights] = useState<number[]>([30, 60, 45, 80, 55, 90, 40, 70, 35, 65, 50, 75]);
+
+  // Live Dograh voice agent connection (self-hosted Docker, workflow configured via env)
+  const contextVariables = useMemo(() => ({ city: selectedCity }), [selectedCity]);
+  const dograh = useDograhCall({ contextVariables });
+  const isMuted = dograh.isMuted;
   
   // Left Panel Slider State
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -64,13 +139,16 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
   // Handle ESC key to close
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        dograh.stop();
+        onClose();
+      }
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
     }
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, dograh.stop]);
 
   // Auto-play Left Panel Slider every 4.5 seconds
   useEffect(() => {
@@ -91,69 +169,40 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
         setCallDuration((prev) => prev + 1);
       }, 1000);
 
+      // Drive the waveform from real mic + agent audio levels
       waveTimer = setInterval(() => {
-        setWaveHeights([
-          Math.floor(20 + Math.random() * 70),
-          Math.floor(30 + Math.random() * 60),
-          Math.floor(15 + Math.random() * 80),
-          Math.floor(40 + Math.random() * 55),
-          Math.floor(25 + Math.random() * 75),
-          Math.floor(35 + Math.random() * 65),
-          Math.floor(20 + Math.random() * 80),
-          Math.floor(45 + Math.random() * 50),
-          Math.floor(15 + Math.random() * 70),
-          Math.floor(30 + Math.random() * 65),
-          Math.floor(40 + Math.random() * 55),
-          Math.floor(25 + Math.random() * 70),
-        ]);
-      }, 200);
+        const levels = dograh.getLevels(12);
+        setWaveHeights(levels.map((l) => Math.max(8, Math.round(l * 100))));
+      }, 90);
     }
 
     return () => {
       clearInterval(timer);
       clearInterval(waveTimer);
     };
-  }, [callStage]);
+  }, [callStage, dograh.getLevels]);
 
-  // Auto transition from calling to on_call
+  // Sync UI stage with the real Dograh connection status
   useEffect(() => {
-    if (callStage === 'calling') {
-      const timer = setTimeout(() => {
-        setCallStage('on_call');
+    switch (dograh.status) {
+      case 'connecting':
+      case 'failed':
+        setCallStage('calling');
+        break;
+      case 'connected':
         setCallDuration(0);
-        setTranscript([
-          {
-            sender: 'ai',
-            text: `Hello! I'm Ava, your personal home advisor for ${selectedCity.toUpperCase()}. How can I assist your property search today?`,
-          },
-        ]);
-
-        // Simulate user speaking after 3 seconds
-        setTimeout(() => {
-          setTranscript((prev) => [
-            ...prev,
-            {
-              sender: 'user',
-              text: `Hi Ava! I'm looking for a 3 BHK luxury penthouse in ${selectedCity.toUpperCase() === 'HYDERABAD' ? 'Kokapet Neopolis' : 'Indiranagar'} with sunset views under ₹3.5 Cr.`,
-            },
-          ]);
-
-          // Simulate AI response after 6 seconds
-          setTimeout(() => {
-            setTranscript((prev) => [
-              ...prev,
-              {
-                sender: 'ai',
-                text: `Excellent choice. In ${selectedCity.toUpperCase() === 'HYDERABAD' ? 'Kokapet' : 'Indiranagar'}, we have 2 high-floor sky villas with 270° views matching your budget. Let me curate them for you right now.`,
-              },
-            ]);
-          }, 3000);
-        }, 3000);
-      }, 3000);
-
-      return () => clearTimeout(timer);
+        setCallStage('on_call');
+        break;
+      case 'ended':
+        setCallStage('after_call');
+        break;
     }
-  }, [callStage, selectedCity]);
+  }, [dograh.status]);
+
+  // Hang up if the modal is closed mid-call
+  useEffect(() => {
+    if (!isOpen) dograh.stop();
+  }, [isOpen, dograh.stop]);
 
   if (!isOpen) return null;
 
@@ -165,16 +214,22 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
 
   const startCall = () => {
     setCallStage('calling');
+    dograh.start();
   };
 
   const endCall = () => {
-    setCallStage('after_call');
+    dograh.stop();
   };
 
   const resetCall = () => {
+    dograh.reset();
     setCallStage('welcome');
     setCallDuration(0);
-    setTranscript([]);
+  };
+
+  const handleClose = () => {
+    dograh.stop();
+    onClose();
   };
 
   const nextSlide = () => {
@@ -186,14 +241,14 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-[200] bg-[#070d0b]/95 backdrop-blur-2xl flex items-center justify-center p-2 sm:p-4 lg:p-6 text-white font-sans animate-in fade-in zoom-in-95 duration-200">
+    <div className="fixed inset-0 z-[200] bg-[#080808]/95 backdrop-blur-2xl flex items-center justify-center p-2 sm:p-4 lg:p-6 text-white font-sans animate-in fade-in zoom-in-95 duration-200">
       {/* Main Luxury Modal Container (Matches EstateFlow Site Palette) */}
-      <div className="max-w-6xl w-full h-[92vh] max-h-[820px] bg-[#0f1a16] rounded-none sm:rounded-[28px] overflow-hidden border border-[#1b2f27] shadow-2xl flex flex-col lg:flex-row relative">
+      <div className="max-w-6xl w-full h-[92vh] max-h-[820px] bg-[#141414] rounded-none sm:rounded-[28px] overflow-hidden border border-[#262626] shadow-2xl flex flex-col lg:flex-row relative">
         
         {/* CLOSE BUTTON (TOP RIGHT) */}
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 z-50 text-slate-300 hover:text-white bg-[#0a120f]/90 hover:bg-[#1b2f27] p-2.5 rounded-full border border-[#1b2f27] transition-colors shadow-lg"
+          onClick={handleClose}
+          className="absolute top-4 right-4 z-50 text-slate-300 hover:text-white bg-[#0c0c0c]/90 hover:bg-[#262626] p-2.5 rounded-full border border-[#262626] transition-colors shadow-lg"
           aria-label="Close Voice Advisor"
         >
           <X className="w-5 h-5" />
@@ -201,7 +256,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
 
         {/* LEFT PANEL: ARCHITECTURAL SLIDER CAROUSEL & CALL STAGE TABS */}
         <div
-          className="lg:w-[48%] relative bg-[#09110e] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#1b2f27] group"
+          className="lg:w-[48%] relative bg-[#0a0a0a] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden border-b lg:border-b-0 lg:border-r border-[#262626] group"
           onMouseEnter={() => setIsSliderHovered(true)}
           onMouseLeave={() => setIsSliderHovered(false)}
         >
@@ -217,13 +272,13 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
           ))}
 
           {/* High-Contrast Gradient Backdrop Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#09110e]/95 via-[#09110e]/60 to-[#09110e]/40 z-0" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0a]/95 via-[#0a0a0a]/60 to-[#0a0a0a]/40 z-0" />
 
           {/* TOP HEADER: BACK BUTTON, STAGE PILL & LOCATION BADGE */}
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
             {/* Round Back Button */}
             <button
-              onClick={onClose}
+              onClick={handleClose}
               className="flex items-center gap-2 text-slate-200 hover:text-white text-[11px] font-mono tracking-widest uppercase transition-all group/btn"
             >
               <div className="w-9 h-9 rounded-full border border-white/30 bg-black/40 group-hover/btn:bg-white/20 flex items-center justify-center transition-colors shadow-sm">
@@ -233,12 +288,12 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
             </button>
 
             {/* STAGE SELECTOR TABS PILL CONTAINER */}
-            <div className="bg-[#0a120f]/95 backdrop-blur-md px-2 py-1 rounded-full border border-[#1b2f27] flex items-center gap-1.5 text-[11px] font-sans shadow-xl">
+            <div className="bg-[#0c0c0c]/95 backdrop-blur-md px-2 py-1 rounded-full border border-[#262626] flex items-center gap-1.5 text-[11px] font-sans shadow-xl">
               <button
                 onClick={() => setCallStage('welcome')}
                 className={`px-3.5 py-1 rounded-full font-bold transition-all ${
                   callStage === 'welcome'
-                    ? 'bg-[#d9b884] text-[#09110e] shadow-md'
+                    ? 'bg-[#d4d4d4] text-[#0a0a0a] shadow-md'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -248,7 +303,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                 onClick={() => setCallStage('calling')}
                 className={`px-3 py-1 rounded-full font-semibold transition-all ${
                   callStage === 'calling'
-                    ? 'bg-[#d9b884] text-[#09110e] font-bold shadow-md'
+                    ? 'bg-[#d4d4d4] text-[#0a0a0a] font-bold shadow-md'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -258,7 +313,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                 onClick={() => setCallStage('on_call')}
                 className={`px-3 py-1 rounded-full font-semibold transition-all ${
                   callStage === 'on_call'
-                    ? 'bg-[#d9b884] text-[#09110e] font-bold shadow-md'
+                    ? 'bg-[#d4d4d4] text-[#0a0a0a] font-bold shadow-md'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -268,7 +323,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                 onClick={() => setCallStage('after_call')}
                 className={`px-3 py-1 rounded-full font-semibold transition-all ${
                   callStage === 'after_call'
-                    ? 'bg-[#d9b884] text-[#09110e] font-bold shadow-md'
+                    ? 'bg-[#d4d4d4] text-[#0a0a0a] font-bold shadow-md'
                     : 'text-slate-300 hover:text-white'
                 }`}
               >
@@ -276,14 +331,14 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
               </button>
 
               {/* Theme color indicators */}
-              <div className="flex items-center gap-1 pl-1.5 border-l border-[#1b2f27] pr-1">
-                <div className="w-3.5 h-3.5 rounded-sm border-2 border-[#d9b884] bg-transparent" />
-                <div className="w-3.5 h-3.5 rounded-sm bg-[#d9b884]" />
+              <div className="flex items-center gap-1 pl-1.5 border-l border-[#262626] pr-1">
+                <div className="w-3.5 h-3.5 rounded-sm border-2 border-[#d4d4d4] bg-transparent" />
+                <div className="w-3.5 h-3.5 rounded-sm bg-[#d4d4d4]" />
               </div>
             </div>
 
             {/* LOCATION BADGE */}
-            <span className="text-[11px] font-mono tracking-[0.25em] text-[#d9b884] uppercase font-bold hidden xl:inline">
+            <span className="text-[11px] font-mono tracking-[0.25em] text-[#d4d4d4] uppercase font-bold hidden xl:inline">
               {selectedCity.toUpperCase()}
             </span>
           </div>
@@ -292,17 +347,17 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
           <div className="absolute inset-y-0 left-3 right-3 z-10 flex items-center justify-between pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300">
             <button
               onClick={prevSlide}
-              className="w-10 h-10 rounded-full bg-[#09110e]/80 hover:bg-[#101b17] border border-[#1b2f27] text-white flex items-center justify-center backdrop-blur-md pointer-events-auto transition-transform hover:scale-110 shadow-lg"
+              className="w-10 h-10 rounded-full bg-[#0a0a0a]/80 hover:bg-[#161616] border border-[#262626] text-white flex items-center justify-center backdrop-blur-md pointer-events-auto transition-transform hover:scale-110 shadow-lg"
               aria-label="Previous Slide"
             >
-              <ChevronLeft className="w-5 h-5 text-[#d9b884]" />
+              <ChevronLeft className="w-5 h-5 text-[#d4d4d4]" />
             </button>
             <button
               onClick={nextSlide}
-              className="w-10 h-10 rounded-full bg-[#09110e]/80 hover:bg-[#101b17] border border-[#1b2f27] text-white flex items-center justify-center backdrop-blur-md pointer-events-auto transition-transform hover:scale-110 shadow-lg"
+              className="w-10 h-10 rounded-full bg-[#0a0a0a]/80 hover:bg-[#161616] border border-[#262626] text-white flex items-center justify-center backdrop-blur-md pointer-events-auto transition-transform hover:scale-110 shadow-lg"
               aria-label="Next Slide"
             >
-              <ChevronRight className="w-5 h-5 text-[#d9b884]" />
+              <ChevronRight className="w-5 h-5 text-[#d4d4d4]" />
             </button>
           </div>
 
@@ -310,7 +365,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
           <div className="relative z-10 space-y-4 pt-16 lg:pt-0">
             {/* Tagline & Headline transition */}
             <div key={currentSlide} className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-2">
-              <span className="text-[10px] tracking-[0.3em] font-mono text-[#d9b884] uppercase font-bold block">
+              <span className="text-[10px] tracking-[0.3em] font-mono text-[#d4d4d4] uppercase font-bold block">
                 {LEFT_SLIDES[currentSlide].tagline}
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-white font-normal leading-[1.25] tracking-tight drop-shadow-md min-h-[90px]">
@@ -327,7 +382,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                   aria-label={`Go to slide ${idx + 1}`}
                   className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
                     idx === currentSlide
-                      ? 'w-10 bg-[#d9b884] shadow-md shadow-[#d9b884]/40'
+                      ? 'w-10 bg-[#d4d4d4] shadow-md shadow-[#d4d4d4]/40'
                       : 'w-6 bg-white/40 hover:bg-white/70'
                   }`}
                 />
@@ -336,17 +391,24 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
           </div>
         </div>
 
-        {/* RIGHT PANEL: DARK VOICE ADVISOR COCKPIT (#0f1a16) */}
-        <div className="lg:w-[52%] bg-[#0f1a16] p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-y-auto">
+        {/* RIGHT PANEL: DARK VOICE ADVISOR COCKPIT (#141414) */}
+        <div className="lg:w-[52%] bg-[#141414] p-6 sm:p-8 lg:p-10 flex flex-col justify-between overflow-y-auto">
           {/* TOP HEADER: VOICE ADVISOR & AVAILABLE NOW BADGE (WITH RIGHT PADDING FOR CLOSE BUTTON) */}
           <div className="flex items-center justify-between pb-6 pr-12">
             <span className="text-[11px] font-mono uppercase tracking-[0.25em] text-slate-400 font-bold">
               VOICE ADVISOR
             </span>
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/50 text-emerald-400 text-[10px] font-mono tracking-widest uppercase font-extrabold shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>AVAILABLE NOW</span>
-            </div>
+            {dograh.isConfigured ? (
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-950/60 border border-neutral-800/50 text-neutral-400 text-[10px] font-mono tracking-widest uppercase font-extrabold shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-pulse" />
+                <span>AVAILABLE NOW</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-neutral-950/60 border border-neutral-800/50 text-neutral-400 text-[10px] font-mono tracking-widest uppercase font-extrabold shadow-sm">
+                <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
+                <span>NOT CONFIGURED</span>
+              </div>
+            )}
           </div>
 
           {/* DYNAMIC CONTENT BASED ON CALL STAGE */}
@@ -357,7 +419,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
               <div className="relative shrink-0">
                 <div
                   style={{ borderRadius: '64px 64px 0px 0px' }}
-                  className="w-32 h-40 sm:w-36 sm:h-44 overflow-hidden border-2 border-[#d9b884]/80 bg-[#0a1410] shadow-2xl relative"
+                  className="w-32 h-40 sm:w-36 sm:h-44 overflow-hidden border-2 border-[#d4d4d4]/80 bg-[#0d0d0d] shadow-2xl relative"
                 >
                   <img
                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=400&q=80"
@@ -365,14 +427,14 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                     className="w-full h-full object-cover object-top filter contrast-105 brightness-95"
                   />
                   {/* Subtle golden wave accent inside arch */}
-                  <svg className="absolute bottom-8 left-0 right-0 w-full text-[#d9b884]/70 stroke-current" fill="none" viewBox="0 0 100 20" strokeWidth="1.5">
+                  <svg className="absolute bottom-8 left-0 right-0 w-full text-[#d4d4d4]/70 stroke-current" fill="none" viewBox="0 0 100 20" strokeWidth="1.5">
                     <path d="M0 10 Q 25 20, 50 10 T 100 10" />
                   </svg>
                   {/* Overlay vignette */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0f1a16]/90 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#141414]/90 via-transparent to-transparent" />
                 </div>
                 {/* Gold Tag Badge at Bottom of Arch */}
-                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#d9b884] text-[#09110e] text-[9px] font-black tracking-[0.2em] uppercase px-3.5 py-1 rounded-none shadow-md whitespace-nowrap">
+                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#d4d4d4] text-[#0a0a0a] text-[9px] font-black tracking-[0.2em] uppercase px-3.5 py-1 rounded-none shadow-md whitespace-nowrap">
                   AI ADVISOR
                 </div>
               </div>
@@ -385,9 +447,10 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                 <p className="text-xs text-slate-400 font-sans">Your personal home advisor</p>
                 <p className="text-xs text-slate-300 font-sans mt-3">
                   {callStage === 'welcome' && <span>Ready when you are</span>}
-                  {callStage === 'calling' && <span className="text-[#d9b884] font-mono animate-pulse">Connecting...</span>}
-                  {callStage === 'on_call' && <span className="text-emerald-400 font-mono font-bold">● Active Call ({formatTime(callDuration)})</span>}
-                  {callStage === 'after_call' && <span className="text-[#d9b884] font-mono">Call Summary Ready</span>}
+                  {callStage === 'calling' && dograh.status !== 'failed' && <span className="text-[#d4d4d4] font-mono animate-pulse">Connecting...</span>}
+                  {callStage === 'calling' && dograh.status === 'failed' && <span className="text-rose-400 font-mono">Connection failed</span>}
+                  {callStage === 'on_call' && <span className="text-neutral-400 font-mono font-bold">● Active Call ({formatTime(callDuration)})</span>}
+                  {callStage === 'after_call' && <span className="text-[#d4d4d4] font-mono">Call Summary Ready</span>}
                 </p>
               </div>
             </div>
@@ -397,7 +460,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
               <div className="space-y-6 animate-in fade-in duration-300">
                 <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-slate-100 font-normal leading-[1.12] tracking-tight max-w-xl">
                   Tell me about the home you{' '}
-                  <span className="italic text-[#d9b884] font-serif">have in mind.</span>
+                  <span className="italic text-[#d4d4d4] font-serif">have in mind.</span>
                 </h1>
                 <p className="text-slate-400 text-xs sm:text-sm font-sans leading-relaxed max-w-md">
                   Speak naturally, the way you would with a friend. I&apos;ll listen, ask the right questions, and find homes that suit you.
@@ -407,7 +470,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                 <button
                   type="button"
                   onClick={startCall}
-                  className="w-full bg-[#d9b884] hover:bg-[#e6c994] text-[#09110e] font-sans font-extrabold text-xs sm:text-sm tracking-[0.15em] uppercase py-4 px-7 rounded-none transition-all flex items-center justify-between shadow-xl shadow-[#d9b884]/10 hover:scale-[1.005] active:scale-[0.995] cursor-pointer"
+                  className="w-full bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] font-sans font-extrabold text-xs sm:text-sm tracking-[0.15em] uppercase py-4 px-7 rounded-none transition-all flex items-center justify-between shadow-xl shadow-[#d4d4d4]/10 hover:scale-[1.005] active:scale-[0.995] cursor-pointer"
                 >
                   <span>START THE CONVERSATION</span>
                   <ArrowRight className="w-5 h-5 stroke-[2.5]" />
@@ -416,12 +479,41 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
             )}
 
             {/* STAGE 2: CALLING / RINGING */}
-            {callStage === 'calling' && (
+            {callStage === 'calling' && dograh.status === 'failed' && (
+              <div className="space-y-5 py-4 animate-in fade-in duration-300">
+                <div className="p-4 rounded-2xl bg-rose-950/40 border border-rose-800/60 text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-sm text-rose-300">
+                    <AlertTriangle className="w-5 h-5" />
+                    <span>Couldn&apos;t reach Ava</span>
+                  </div>
+                  <p className="text-slate-300 leading-relaxed">{dograh.error}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={resetCall}
+                    className="flex-1 py-3.5 rounded-xl bg-[#0c0c0c] hover:bg-[#262626] text-slate-200 border border-[#262626] text-xs font-bold"
+                  >
+                    Back
+                  </button>
+                  <button
+                    type="button"
+                    onClick={startCall}
+                    className="flex-1 py-3.5 rounded-xl bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] font-bold text-xs flex items-center justify-center gap-2"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                    <span>Try Again</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {callStage === 'calling' && dograh.status !== 'failed' && (
               <div className="space-y-6 text-center py-6 animate-in fade-in duration-300">
                 <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
-                  <div className="absolute inset-0 rounded-full bg-[#d9b884]/20 animate-ping" />
-                  <div className="absolute inset-2 rounded-full bg-[#d9b884]/40 animate-pulse" />
-                  <div className="relative w-16 h-16 rounded-full bg-[#d9b884] flex items-center justify-center text-[#09110e] shadow-2xl">
+                  <div className="absolute inset-0 rounded-full bg-[#d4d4d4]/20 animate-ping" />
+                  <div className="absolute inset-2 rounded-full bg-[#d4d4d4]/40 animate-pulse" />
+                  <div className="relative w-16 h-16 rounded-full bg-[#d4d4d4] flex items-center justify-center text-[#0a0a0a] shadow-2xl">
                     <Phone className="w-8 h-8 animate-bounce" />
                   </div>
                 </div>
@@ -445,12 +537,12 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
             {callStage === 'on_call' && (
               <div className="space-y-6 animate-in fade-in duration-300">
                 {/* Audio Frequency Waveform Visualizer */}
-                <div className="p-4 rounded-2xl bg-[#0b1511] border border-[#1b2f27] space-y-3">
+                <div className="p-4 rounded-2xl bg-[#0f0f0f] border border-[#262626] space-y-3">
                   <div className="flex items-center justify-between text-xs text-slate-400">
-                    <span className="flex items-center gap-1.5 text-emerald-400 font-mono text-[11px]">
+                    <span className="flex items-center gap-1.5 text-neutral-400 font-mono text-[11px]">
                       <Volume2 className="w-4 h-4 animate-pulse" /> Audio Stream Live
                     </span>
-                    <span className="font-mono text-[#d9b884] font-bold">{formatTime(callDuration)}</span>
+                    <span className="font-mono text-[#d4d4d4] font-bold">{formatTime(callDuration)}</span>
                   </div>
 
                   {/* Animated Wave Bars */}
@@ -458,45 +550,42 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                     {waveHeights.map((h, i) => (
                       <div
                         key={i}
-                        className="w-1.5 bg-gradient-to-t from-[#d9b884] to-[#f5e6cc] rounded-full transition-all duration-150 ease-in-out"
+                        className="w-1.5 bg-gradient-to-t from-[#d4d4d4] to-[#f5f5f5] rounded-full transition-all duration-150 ease-in-out"
                         style={{ height: `${isMuted ? 6 : h}%` }}
                       />
                     ))}
                   </div>
                 </div>
 
-                {/* Real-time Voice Transcript Feed */}
-                <div className="p-4 rounded-2xl bg-[#0b1511] border border-[#1b2f27] max-h-48 overflow-y-auto space-y-3 text-xs font-sans">
-                  {transcript.map((msg, i) => (
-                    <div
-                      key={i}
-                      className={`flex gap-2.5 ${msg.sender === 'user' ? 'justify-end' : 'justify-start'}`}
-                    >
-                      <div
-                        className={`p-3 rounded-2xl max-w-[85%] ${
-                          msg.sender === 'user'
-                            ? 'bg-[#d9b884] text-[#09110e] font-semibold rounded-tr-none'
-                            : 'bg-[#0a120f] text-slate-200 border border-[#1b2f27] rounded-tl-none'
-                        }`}
-                      >
-                        <p className="leading-relaxed">{msg.text}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {/* Live conversation transcript */}
+                <TranscriptFeed
+                  entries={dograh.transcript}
+                  isBotSpeaking={dograh.isBotSpeaking}
+                  live={dograh.status === 'connected'}
+                  className="h-56"
+                />
+                <p className="text-slate-500 font-mono text-[10px] tracking-wider uppercase -mt-3 px-1 flex items-center gap-1.5">
+                  {dograh.isBotSpeaking ? (
+                    <><span className="w-1.5 h-1.5 rounded-full bg-[#d4d4d4] animate-pulse" /> Ava is speaking</>
+                  ) : isMuted ? (
+                    'Your mic is muted'
+                  ) : (
+                    <><span className="w-1.5 h-1.5 rounded-full bg-neutral-400 animate-pulse" /> Listening · Secure WebRTC audio</>
+                  )}
+                </p>
 
                 {/* Call Control Action Buttons */}
                 <div className="flex items-center gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setIsMuted(!isMuted)}
+                    onClick={dograh.toggleMute}
                     className={`flex-1 py-3.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border transition-all ${
                       isMuted
-                        ? 'bg-amber-950/80 border-amber-700 text-amber-300'
-                        : 'bg-[#0a120f] border-[#1b2f27] text-slate-200 hover:bg-[#1b2f27]'
+                        ? 'bg-neutral-950/80 border-neutral-700 text-neutral-300'
+                        : 'bg-[#0c0c0c] border-[#262626] text-slate-200 hover:bg-[#262626]'
                     }`}
                   >
-                    {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-emerald-400" />}
+                    {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4 text-neutral-400" />}
                     <span>{isMuted ? 'Muted' : 'Mute Mic'}</span>
                   </button>
 
@@ -515,34 +604,50 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
             {/* STAGE 4: AFTER CALL SUMMARY & PROPERTY RECOMMENDATIONS */}
             {callStage === 'after_call' && (
               <div className="space-y-6 animate-in fade-in duration-300">
-                <div className="p-4 rounded-2xl bg-emerald-950/40 border border-emerald-800/50 text-emerald-300 text-xs space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-sm text-emerald-400">
+                <div className="p-4 rounded-2xl bg-neutral-950/40 border border-neutral-800/50 text-neutral-300 text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-sm text-neutral-400">
                     <CheckCircle2 className="w-5 h-5" />
                     <span>Call Complete — AI Curation Ready</span>
                   </div>
+                  {dograh.summary && (
+                    <p className="text-neutral-400/80 font-mono text-[11px]">
+                      Duration {formatTime(dograh.summary.durationSeconds)}
+                      {dograh.summary.workflowRunId ? ` · Run #${dograh.summary.workflowRunId}` : ''}
+                    </p>
+                  )}
                   <p className="text-slate-300 leading-relaxed">
                     Based on your 3 BHK luxury penthouses preference in {selectedCity}, Ava matched 3 verified properties matching your budget and sunset view requirements.
                   </p>
                 </div>
+
+                {/* Full conversation transcript */}
+                {dograh.transcript.length > 0 && (
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
+                      Your Conversation with Ava
+                    </span>
+                    <TranscriptFeed entries={dograh.transcript} className="max-h-48" />
+                  </div>
+                )}
 
                 {/* Matched Properties Chips */}
                 <div className="space-y-2">
                   <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 font-bold block">
                     Curated Property Matches ({selectedCity}):
                   </span>
-                  <div className="p-3 rounded-xl bg-[#0b1511] border border-[#1b2f27] text-xs font-bold text-slate-200 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[#0f0f0f] border border-[#262626] text-xs font-bold text-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-[#d9b884]" />
+                      <Building2 className="w-4 h-4 text-[#d4d4d4]" />
                       <span>Sky Residence Penthouse 401</span>
                     </div>
-                    <span className="text-[#d9b884] font-black">₹3.45 Cr</span>
+                    <span className="text-[#d4d4d4] font-black">₹3.45 Cr</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#0b1511] border border-[#1b2f27] text-xs font-bold text-slate-200 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-[#0f0f0f] border border-[#262626] text-xs font-bold text-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Building2 className="w-4 h-4 text-[#d9b884]" />
+                      <Building2 className="w-4 h-4 text-[#d4d4d4]" />
                       <span>The Horizon Neopolis Suite</span>
                     </div>
-                    <span className="text-[#d9b884] font-black">₹2.95 Cr</span>
+                    <span className="text-[#d4d4d4] font-black">₹2.95 Cr</span>
                   </div>
                 </div>
 
@@ -550,15 +655,15 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
                   <button
                     type="button"
                     onClick={resetCall}
-                    className="flex-1 py-3.5 rounded-xl bg-[#0a120f] hover:bg-[#1b2f27] text-slate-200 border border-[#1b2f27] text-xs font-bold flex items-center justify-center gap-2"
+                    className="flex-1 py-3.5 rounded-xl bg-[#0c0c0c] hover:bg-[#262626] text-slate-200 border border-[#262626] text-xs font-bold flex items-center justify-center gap-2"
                   >
-                    <RotateCcw className="w-4 h-4 text-[#d9b884]" />
+                    <RotateCcw className="w-4 h-4 text-[#d4d4d4]" />
                     <span>Restart Call</span>
                   </button>
                   <button
                     type="button"
-                    onClick={onClose}
-                    className="flex-1 py-3.5 rounded-xl bg-[#d9b884] hover:bg-[#e6c994] text-[#09110e] font-bold text-xs flex items-center justify-center gap-2"
+                    onClick={handleClose}
+                    className="flex-1 py-3.5 rounded-xl bg-[#d4d4d4] hover:bg-[#e5e5e5] text-[#0a0a0a] font-bold text-xs flex items-center justify-center gap-2"
                   >
                     <span>View Matches</span>
                     <ArrowRight className="w-4 h-4" />
@@ -569,7 +674,7 @@ export const VoiceAdvisorModal: React.FC<VoiceAdvisorModalProps> = ({
           </div>
 
           {/* FOOTER NOTE (MATCHES REFERENCE DESIGN) */}
-          <div className="pt-4 border-t border-[#1b2f27] text-center lg:text-left text-slate-400 text-[11px] font-sans tracking-wide">
+          <div className="pt-4 border-t border-[#262626] text-center lg:text-left text-slate-400 text-[11px] font-sans tracking-wide">
             Free · No sign-up · About three minutes
           </div>
         </div>

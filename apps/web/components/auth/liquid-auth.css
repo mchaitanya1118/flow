@@ -4,19 +4,19 @@
  * Sizes follow the card's width (cqw), so it keeps its proportions at any size.
  */
 .liquid-auth {
-  --liquid-top: #ecd3a0;
-  --liquid-main: #d9b26e;
-  --liquid-bottom: #c19352;
-  --liquid-ball-1: #f3e1b8;
-  --liquid-ball-2: #e7c88a;
-  --liquid-ball-3: #d9b26e;
-  --liquid-ball-4: #c9a15c;
-  --liquid-ball-5: #b68b46;
-  --liquid-shine: #f8ecd0;
-  --liquid-shadow: #8a6a30;
-  --liquid-title: #0a2e24;
-  --liquid-text: #144234;
-  --liquid-button: #0a2e24;
+  --liquid-top: #ebebeb;
+  --liquid-main: #d4d4d4;
+  --liquid-bottom: #b8b8b8;
+  --liquid-ball-1: #f2f2f2;
+  --liquid-ball-2: #e0e0e0;
+  --liquid-ball-3: #d1d1d1;
+  --liquid-ball-4: #bfbfbf;
+  --liquid-ball-5: #a6a6a6;
+  --liquid-shine: #fafafa;
+  --liquid-shadow: #6b6b6b;
+  --liquid-title: #111111;
+  --liquid-text: #262626;
+  --liquid-button: #111111;
   position: relative;
   color: #141414;
   font-family: inherit;
@@ -31,7 +31,7 @@
 
 .la-card-shadow {
   border-radius: 34px;
-  box-shadow: 0 7px 0 -1px rgba(60, 70, 40, 0.13), 0 18px 34px -14px rgba(40, 48, 20, 0.2), 0 0 0 1px #dcdde1;
+  box-shadow: 0 7px 0 -1px rgba(0, 0, 0, 0.1), 0 18px 34px -14px rgba(0, 0, 0, 0.18), 0 0 0 1px #dcdde1;
 }
 .la-card {
   container-type: inline-size;

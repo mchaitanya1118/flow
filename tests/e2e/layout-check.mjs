@@ -467,6 +467,42 @@ export const checks = [
     },
   },
   {
+    name: 'mono-palette',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const scan = () => page.evaluate(() => {
+        const sat = (c) => {
+          const m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+          if (!m || (m[4] !== undefined && +m[4] < 0.05)) return 0;
+          const [r, g, b] = [+m[1], +m[2], +m[3]];
+          return Math.max(r, g, b) - Math.min(r, g, b);
+        };
+        const bad = new Map();
+        for (const el of document.querySelectorAll('body *')) {
+          if (el.closest('video,img,picture,[data-allow-colour]') || !el.getClientRects().length) continue;
+          const cs = getComputedStyle(el);
+          const fills = el instanceof SVGElement ? [cs.fill, cs.stroke] : [];
+          for (const c of [cs.color, cs.backgroundColor, cs.borderTopColor, ...fills]) {
+            if (sat(c) > 24) {
+              const key = `${el.tagName.toLowerCase()}.${String(el.className.baseVal ?? el.className).split(' ').slice(0, 3).join('.')} ${c}`;
+              bad.set(key, (bad.get(key) || 0) + 1);
+            }
+          }
+        }
+        return [...bad.keys()].slice(0, 8);
+      });
+      const home = await scan();
+      if (home.length) return `coloured (not white/grey/black) on homepage: ${home.join(' | ')}`;
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.innerText.trim().startsWith('Sign in')).click());
+      await page.waitForSelector('[role="dialog"] .la-card svg.la-liquid');
+      await new Promise((r) => setTimeout(r, 600));
+      const auth = await scan();
+      if (auth.length) return `coloured in sign-in popup: ${auth.join(' | ')}`;
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

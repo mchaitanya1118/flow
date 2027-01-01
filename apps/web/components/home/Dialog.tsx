@@ -108,7 +108,7 @@ export const Dialog = forwardRef<DialogHandle, DialogProps>(function Dialog(
       <div
         ref={panel}
         data-testid={testId}
-        className={`relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-[0_30px_80px_-20px_rgba(10,46,36,.45)] motion-reduce:animate-none sm:rounded-[1.5rem] ${
+        className={`relative flex max-h-[94dvh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-[0_30px_80px_-20px_rgba(0,0,0,.45)] motion-reduce:animate-none sm:rounded-[1.5rem] ${
           closing
             ? 'animate-[sheetDown_.2s_ease-in_forwards] sm:animate-[popOut_.2s_ease-in_forwards]'
             : 'animate-[sheetUp_.32s_cubic-bezier(.2,.9,.3,1)] sm:animate-[popIn_.24s_cubic-bezier(.2,.9,.3,1)]'

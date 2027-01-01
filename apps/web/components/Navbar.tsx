@@ -340,7 +340,7 @@ export const Navbar: React.FC = () => {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-rose-600 hover:bg-rose-50"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-ink hover:bg-canvas"
                       >
                         <LogOut className="h-4 w-4" />
                         Sign out
@@ -431,7 +431,7 @@ export const Navbar: React.FC = () => {
                 {currentUser ? (
                   <button
                     type="button"
-                    className="btn-secondary w-full !text-rose-600"
+                    className="btn-secondary w-full "
                     onClick={() => {
                       setIsMobileMenuOpen(false);
                       handleLogout();

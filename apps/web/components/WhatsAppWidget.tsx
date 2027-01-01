@@ -82,15 +82,15 @@ export function WhatsAppWidget() {
             aria-label="Open Voice Advisor AI Popup"
           >
             <span className="animate-ping absolute inline-flex h-9 w-9 rounded-full bg-gold/30 opacity-75"></span>
-            <Phone className="w-6 h-6 text-emerald-400 fill-emerald-400/20 relative z-10" />
+            <Phone className="w-6 h-6 text-neutral-400 fill-neutral-400/20 relative z-10" />
           </button>
 
           {/* Hover Tooltip Card to the Left */}
           {isPhoneHovered && (
             <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 bg-ink text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-2xl border border-white/10 animate-in fade-in slide-in-from-right-2">
-              <Bot className="w-4 h-4 text-amber-300" />
+              <Bot className="w-4 h-4 text-neutral-300" />
               <span>
-                <span className="text-amber-300 font-extrabold">Ava Voice AI</span> • <span className="text-emerald-400">Call Now</span>
+                <span className="text-neutral-300 font-extrabold">Ava Voice AI</span> • <span className="text-neutral-400">Call Now</span>
               </span>
             </div>
           )}
@@ -100,10 +100,10 @@ export function WhatsAppWidget() {
         {isOpen && (
           <div className="mb-2 w-80 sm:w-96 rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden transition-all duration-300 transform scale-100 animate-in fade-in slide-in-from-bottom-4">
             {/* Header */}
-            <div className="bg-emerald-600 p-4 text-white relative">
+            <div className="bg-neutral-600 p-4 text-white relative">
               <button
                 onClick={() => setIsOpen(false)}
-                className="absolute top-3.5 right-3.5 text-emerald-100 hover:text-white bg-emerald-700/50 hover:bg-emerald-700 p-1.5 rounded-full transition-colors"
+                className="absolute top-3.5 right-3.5 text-neutral-100 hover:text-white bg-neutral-700/50 hover:bg-neutral-700 p-1.5 rounded-full transition-colors"
                 aria-label="Close WhatsApp chat"
               >
                 <X className="w-4 h-4" />
@@ -113,15 +113,15 @@ export function WhatsAppWidget() {
                   <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center border-2 border-white/30 text-white font-bold text-lg">
                     EF
                   </div>
-                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-emerald-400 border-2 border-emerald-600 rounded-full"></span>
+                  <span className="absolute bottom-0 right-0 w-3.5 h-3.5 bg-neutral-400 border-2 border-neutral-600 rounded-full"></span>
                 </div>
                 <div>
                   <div className="flex items-center space-x-1.5">
                     <h4 className="font-semibold text-white text-base">EstateFlow Concierge</h4>
-                    <ShieldCheck className="w-4 h-4 text-emerald-200 fill-emerald-200/20" />
+                    <ShieldCheck className="w-4 h-4 text-neutral-200 fill-neutral-200/20" />
                   </div>
-                  <p className="text-xs text-emerald-100 flex items-center gap-1 mt-0.5">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+                  <p className="text-xs text-neutral-100 flex items-center gap-1 mt-0.5">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-neutral-300 animate-pulse"></span>
                     Online • Replies within 2 mins
                   </p>
                 </div>
@@ -132,7 +132,7 @@ export function WhatsAppWidget() {
             <div className="p-4 bg-slate-50 space-y-4 max-h-[400px] overflow-y-auto">
               {/* Chat bubble preview */}
               <div className="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-200 shadow-sm text-xs text-slate-700 space-y-1.5">
-                <div className="flex items-center justify-between font-semibold text-emerald-700 text-xs">
+                <div className="flex items-center justify-between font-semibold text-neutral-700 text-xs">
                   <span className="flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5" /> Instant Support
                   </span>
@@ -153,10 +153,10 @@ export function WhatsAppWidget() {
                     <button
                       key={topic.id}
                       onClick={() => handleQuickSend(topic.template)}
-                      className="w-full text-left text-xs bg-white hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 px-3 py-2 rounded-xl transition-all flex items-center justify-between group shadow-sm"
+                      className="w-full text-left text-xs bg-white hover:bg-neutral-50 text-slate-700 hover:text-neutral-800 border border-slate-200 hover:border-neutral-300 px-3 py-2 rounded-xl transition-all flex items-center justify-between group shadow-sm"
                     >
                       <span>{topic.label}</span>
-                      <span className="text-slate-400 group-hover:text-emerald-600 text-xs">→</span>
+                      <span className="text-slate-400 group-hover:text-neutral-600 text-xs">→</span>
                     </button>
                   ))}
                 </div>
@@ -170,11 +170,11 @@ export function WhatsAppWidget() {
                 placeholder="Type your WhatsApp message..."
                 value={customMsg}
                 onChange={(e) => setCustomMsg(e.target.value)}
-                className="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white"
+                className="flex-1 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-neutral-500 focus:bg-white"
               />
               <button
                 type="submit"
-                className="bg-emerald-600 hover:bg-emerald-500 text-white p-2 rounded-xl transition-colors shrink-0 flex items-center justify-center"
+                className="bg-neutral-600 hover:bg-neutral-500 text-white p-2 rounded-xl transition-colors shrink-0 flex items-center justify-center"
                 title="Start WhatsApp Chat"
               >
                 <Send className="w-4 h-4" />
@@ -193,20 +193,20 @@ export function WhatsAppWidget() {
             type="button"
             onClick={() => setIsOpen(!isOpen)}
             style={{ width: '56px', height: '56px', minWidth: '56px', minHeight: '56px', borderRadius: '9999px' }}
-            className="w-14 h-14 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white shadow-2xl hover:shadow-emerald-600/40 transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center shrink-0 relative aspect-square"
+            className="w-14 h-14 rounded-full bg-neutral-600 hover:bg-neutral-500 text-white shadow-2xl hover:shadow-neutral-600/40 transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center shrink-0 relative aspect-square"
             aria-label="Open WhatsApp Chat Support"
           >
-            <MessageCircle className="w-6 h-6 fill-white stroke-emerald-600 shrink-0" />
+            <MessageCircle className="w-6 h-6 fill-white stroke-neutral-600 shrink-0" />
 
             {/* Unread badge */}
-            <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md">
+            <span className="absolute -top-1 -right-1 bg-ink text-white text-[10px] font-black w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-md">
               1
             </span>
           </button>
 
           {/* Hover Tooltip Card to the Left */}
           {isWaHovered && !isOpen && (
-            <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:block bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-2xl whitespace-nowrap shadow-2xl border border-emerald-500 animate-in fade-in slide-in-from-right-2">
+            <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:block bg-neutral-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-2xl whitespace-nowrap shadow-2xl border border-neutral-500 animate-in fade-in slide-in-from-right-2">
               💬 <span className="font-extrabold">WhatsApp Chat</span> • Online
             </div>
           )}

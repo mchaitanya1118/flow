@@ -4,16 +4,16 @@
 
 @layer base {
   :root {
-    /* EstateFlow palette: deep emerald + gold (space-separated RGB for Tailwind alpha support).
-       Matches the voice advisor popup's dark-emerald/gold theme. */
-    --c-ink: 10 46 36; /* #0a2e24 deep emerald */
-    --c-ink-soft: 20 66 52; /* #144234 */
-    --c-gold: 217 178 110; /* #d9b26e */
-    --c-gold-deep: 170 133 66; /* #aa8542 */
-    --c-gold-tint: 247 240 225; /* #f7f0e1 */
-    --c-canvas: 242 245 242; /* #f2f5f2 */
-    --c-line: 225 232 227; /* #e1e8e3 */
-    --c-muted: 94 110 102; /* #5e6e66 */
+    /* EstateFlow palette: white, greys and black (space-separated RGB for Tailwind alpha support).
+       Token names are historic: "gold" is now the light-grey accent used on black. */
+    --c-ink: 17 17 17; /* #111111 black */
+    --c-ink-soft: 38 38 38; /* #262626 */
+    --c-gold: 212 212 212; /* #d4d4d4 light grey accent */
+    --c-gold-deep: 82 82 82; /* #525252 dark grey, for accent text on white */
+    --c-gold-tint: 240 240 240; /* #f0f0f0 */
+    --c-canvas: 245 245 245; /* #f5f5f5 */
+    --c-line: 229 229 229; /* #e5e5e5 */
+    --c-muted: 107 107 107; /* #6b6b6b */
   }
   html,
   body {
@@ -85,8 +85,8 @@
 
 .glass-card-hover-light:hover {
   transform: translateY(-4px) scale(1.01);
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.12), inset 0 0 20px rgba(16, 185, 129, 0.02);
+  border-color: rgba(17, 17, 17, 0.4);
+  box-shadow: 0 20px 40px -10px rgba(17, 17, 17, 0.12), inset 0 0 20px rgba(17, 17, 17, 0.02);
 }
 
 .text-gradient-emerald-dark {
