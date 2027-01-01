@@ -1,21 +1,15 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { X } from 'lucide-react';
 import { formatNumber } from '@estateflow/ui';
 import { formatListingPrice } from '../../lib/formatPrice';
 import type { ListingProperty } from './ListingCard';
+import { Dialog } from './Dialog';
 
 const TYPE: Record<string, string> = { BUY: 'For sale', RENT: 'For rent', COMMERCIAL: 'Commercial', NEW_PROJECT: 'New launch' };
 
 export function CompareModal({ properties, onClose }: { properties: ListingProperty[]; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-
   const monthly = (p: ListingProperty) => formatListingPrice(p).endsWith('/mo');
   const rows: { label: string; value: (p: ListingProperty) => React.ReactNode }[] = [
     { label: 'Price', value: (p) => <span className="text-base font-bold text-ink">{formatListingPrice(p)}</span> },
@@ -32,45 +26,48 @@ export function CompareModal({ properties, onClose }: { properties: ListingPrope
   ];
 
   return (
-    <div
-      className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="compare-title"
-      onClick={onClose}
-    >
-      <div data-testid="compare-modal" className="max-h-[90vh] w-full max-w-4xl overflow-auto rounded-card bg-white p-5 shadow-lift sm:p-8" onClick={(e) => e.stopPropagation()}>
-        <div className="mb-5 flex items-center justify-between">
-          <h3 id="compare-title" className="text-xl font-bold text-ink sm:text-2xl">
-            Compare homes
+    <Dialog labelledBy="compare-title" onClose={onClose} size={properties.length >= 3 ? 'sm:max-w-5xl' : 'sm:max-w-3xl'} testId="compare-modal">
+      <div className="min-h-0 overflow-auto overscroll-contain p-5 pt-7 sm:p-8">
+        <div className="mb-6 pr-12">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-deep">Side by side</p>
+          <h3 id="compare-title" className="text-xl font-extrabold text-ink sm:text-2xl">
+            Compare {properties.length} homes
           </h3>
-          <button onClick={onClose} aria-label="Close" className="rounded-full p-1.5 text-muted hover:bg-canvas hover:text-ink">
-            <X className="h-5 w-5" />
-          </button>
         </div>
-        <div className="grid gap-4" style={{ gridTemplateColumns: `minmax(90px,140px) repeat(${properties.length}, minmax(160px,1fr))` }}>
+        <div className="grid" style={{ gridTemplateColumns: `minmax(92px,140px) repeat(${properties.length}, minmax(170px,1fr))` }}>
           <div />
           {properties.map((p) => (
-            <div key={p.id} data-testid="compare-col" className="min-w-0">
+            <div key={p.id} data-testid="compare-col" className="min-w-0 px-2 pb-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={p.mainImage} alt="" className="aspect-[4/3] w-full rounded-xl object-cover" loading="lazy" />
-              <Link href={`/property/${p.slug}`} className="mt-2 line-clamp-2 text-sm font-semibold text-ink hover:text-gold-deep">
+              <img src={p.mainImage} alt="" className="aspect-[16/10] w-full rounded-2xl object-cover" loading="lazy" />
+              <Link href={`/property/${p.slug}`} className="mt-3 line-clamp-2 text-sm font-semibold text-ink hover:text-gold-deep">
                 {p.title}
               </Link>
             </div>
           ))}
-          {rows.map((r) => (
+          {rows.map((r, i) => (
             <React.Fragment key={r.label}>
-              <div className="border-t border-line pt-3 text-sm text-muted">{r.label}</div>
-              {properties.map((p) => (
-                <div key={p.id} className="border-t border-line pt-3 text-sm text-ink">
+              <div className={`flex items-center rounded-l-xl px-3 py-3 text-sm text-muted ${i % 2 ? '' : 'bg-canvas'}`}>{r.label}</div>
+              {properties.map((p, j) => (
+                <div
+                  key={p.id}
+                  className={`flex items-center px-3 py-3 text-sm text-ink ${i % 2 ? '' : 'bg-canvas'} ${j === properties.length - 1 ? 'rounded-r-xl' : ''}`}
+                >
                   {r.value(p)}
                 </div>
               ))}
             </React.Fragment>
           ))}
+          <div />
+          {properties.map((p) => (
+            <div key={p.id} className="px-2 pt-5">
+              <Link href={`/property/${p.slug}`} className="btn-primary w-full text-sm">
+                View home
+              </Link>
+            </div>
+          ))}
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }

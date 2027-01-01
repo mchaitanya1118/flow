@@ -337,6 +337,50 @@ export const checks = [
     },
   },
   {
+    name: 'popup-ux',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const open = await page.evaluate(() => {
+        const el = [...document.querySelectorAll('[data-testid="service-item"]')].find((e) => e.innerText.trim() === 'Home loans');
+        el?.focus(); el?.click(); return !!el;
+      });
+      if (!open) return 'no Home loans item';
+      await page.waitForSelector('[role="dialog"]', { timeout: 3000 });
+      await new Promise((r) => setTimeout(r, 500));
+      const r = await page.evaluate(() => {
+        const d = document.querySelector('[role="dialog"]');
+        if (getComputedStyle(document.body).overflow !== 'hidden' && getComputedStyle(document.documentElement).overflow !== 'hidden') return 'page behind still scrolls';
+        if (!d.contains(document.activeElement)) return 'focus did not move into the popup';
+        const lbl = [...d.querySelectorAll('label')].find((l) => /mobile/i.test(l.innerText) && l.offsetParent && !l.classList.contains('sr-only') && l.getBoundingClientRect().height > 8);
+        if (!lbl) return 'mobile field has no visible label';
+        if (!/\+91/.test(d.innerText)) return 'no +91 prefix on mobile number';
+        if (!d.querySelector('[role="radiogroup"] [role="radio"]')) return 'no quick-choice options';
+        return null;
+      });
+      if (r) return r;
+      // Focus stays inside on Tab
+      for (let i = 0; i < 25; i++) await page.keyboard.press('Tab');
+      const inside = await page.evaluate(() => document.querySelector('[role="dialog"]').contains(document.activeElement));
+      if (!inside) return 'Tab moved focus out of the popup';
+      // Submit -> next steps
+      await page.click('[role="dialog"] [role="radio"]');
+      await page.type('[role="dialog"] input[name="name"]', 'Test Buyer');
+      await page.type('[role="dialog"] input[name="phone"]', '9876543210');
+      await page.type('[role="dialog"] input[name="email"]', 'buyer@example.com');
+      await page.click('[role="dialog"] [data-testid="enquiry-form"] button[type="submit"]');
+      const ok = await page.waitForSelector('[role="dialog"] [data-testid="enquiry-success"]', { timeout: 5000 }).catch(() => null);
+      if (!ok) return 'no success screen';
+      if (!/what happens next/i.test(await ok.evaluate((e) => e.innerText))) return 'success screen has no next steps';
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 2000 });
+      const back = await page.evaluate(() => document.activeElement?.getAttribute('data-testid'));
+      if (back !== 'service-item') return `focus did not return to the service button (on ${back})`;
+      if (await page.evaluate(() => getComputedStyle(document.body).overflow === 'hidden')) return 'scroll still locked after close';
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

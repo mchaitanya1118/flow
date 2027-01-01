@@ -15,9 +15,11 @@ import { HeroMedia } from '../components/home/HeroMedia';
 import { CompareModal } from '../components/home/CompareModal';
 import { EnquiryForm } from '../components/home/EnquiryForm';
 import { ServiceModal, type ServiceInfo } from '../components/home/ServiceModal';
+import { LeadDialog } from '../components/home/LeadDialog';
 import { responsiveSrc } from '../lib/responsiveImage';
 import {
   TrendingUp,
+  BadgeCheck,
   ShieldCheck,
   Users,
   Bot,
@@ -299,48 +301,56 @@ export default function HomePage() {
       intro: 'Compare home loan offers from our partner banks and housing finance companies, and let our team handle the paperwork.',
       points: ['Offers from multiple lenders, compared side by side', 'Free eligibility check before you apply', 'Balance transfer and top-up loans too'],
       cta: 'Get loan offers',
+      options: { label: 'Loan type', values: ['New home loan', 'Balance transfer', 'Top-up'] },
     },
     {
       id: 'interiors', label: 'Interiors', icon: Sofa, title: 'Home interiors',
       intro: 'Modular kitchens, wardrobes and complete home interiors by vetted design partners.',
       points: ['Free design consultation and 3D layout', 'Fixed quote and delivery timeline', 'Site supervision until handover'],
       cta: 'Book a free consultation',
+      options: { label: 'Home size', values: ['1–2 BHK', '3 BHK', '4 BHK+', 'Villa'] },
     },
     {
       id: 'valuation', label: 'Valuation', icon: BarChart3, title: 'Property valuation',
       intro: 'Know what your home is worth, based on recent registered sales and live listings nearby.',
       points: ['Fair-value estimate for your exact locality', 'Rental yield and one-year outlook', 'Expert-reviewed report on request'],
       cta: 'Request an expert valuation',
+      options: { label: 'Purpose', values: ['Selling', 'Buying', 'Loan or tax'] },
     },
     {
       id: 'stamp_duty', label: 'Stamp duty', icon: Receipt, title: 'Stamp duty & registration',
       intro: 'Find out the exact stamp duty and registration charges for your property, and get help registering it.',
       points: ['Charges worked out for your property and state', 'Sub-registrar office slot booking', 'Document checklist and drafting help'],
       cta: 'Get my charges',
+      options: { label: 'State', values: ['Telangana', 'Karnataka', 'Other'] },
     },
     {
       id: 'rera_check', label: 'RERA check', icon: ShieldCheck, title: 'RERA check',
       intro: "Before you book, we verify the project's registration with the state RERA authority.",
       points: ['Registration, approvals and completion date checked', 'Past complaints and delays flagged', 'Plain-language report in 24 hours'],
       cta: 'Check a project',
+      options: { label: 'Project stage', values: ['Pre-launch', 'Under construction', 'Ready to move'] },
     },
     {
       id: 'rent_agreement', label: 'Rent agreement', icon: FileSignature, title: 'Rent agreement',
       intro: 'A legally drafted, e-stamped rent agreement without visiting an office.',
       points: ['Drafted by legal experts, e-stamped', 'Sign online or get it delivered', 'Tenant police-verification help'],
       cta: 'Create my agreement',
+      options: { label: 'I am the', values: ['Owner', 'Tenant'] },
     },
     {
       id: 'legal_check', label: 'Legal check', icon: Scale, title: 'Legal check (title clearance)',
       intro: 'Make sure the property has a clean title before you pay a token amount.',
       points: ['Title and ownership history searched', 'Encumbrance certificate and approvals checked', 'Lawyer-signed opinion report'],
       cta: 'Start a legal check',
+      options: { label: 'Property type', values: ['Apartment', 'Villa or house', 'Plot'] },
     },
     {
       id: 'nri_desk', label: 'NRI desk', icon: Globe, title: 'NRI desk',
       intro: 'Buy, sell or manage property in India from anywhere in the world.',
       points: ['Virtual site visits and verified listings', 'Power of attorney and FEMA guidance', 'Property management and rent collection'],
       cta: 'Talk to the NRI desk',
+      options: { label: 'I want to', values: ['Buy', 'Sell', 'Manage or rent out'] },
     },
   ];
 
@@ -837,46 +847,41 @@ export default function HomePage() {
 
       {/* Valuation report modal */}
       {showAiModal && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
-          <div className="w-full max-w-lg space-y-6 rounded-card bg-white p-6 shadow-lift sm:p-8">
-            <div className="flex items-center justify-between">
-              <h3 id="ai-modal-title" className="text-2xl font-bold text-ink">
-                Your valuation report
-              </h3>
-              <button onClick={() => setShowAiModal(false)} aria-label="Close" className="rounded-full p-1.5 text-muted hover:bg-canvas hover:text-ink">
-                <X className="h-5 w-5" />
-              </button>
+        <LeadDialog
+          titleId="ai-modal-title"
+          icon={BarChart3}
+          eyebrow={`Valuation · ${selectedCity}`}
+          title="Your valuation report"
+          intro="Based on recent registered sales, sub-registrar land rates and current demand in the area."
+          highlight={
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+              <p className="text-xs font-medium uppercase tracking-wide text-white/60">Estimated fair value</p>
+              <p className="mt-1 text-4xl font-extrabold text-gold">₹{(estimatedValue / 10000000).toFixed(2)} Cr</p>
+              <p className="mt-2 text-sm capitalize text-white/75">
+                {aiBhk} BHK · {formatNumber(aiSqft)} sq ft · {aiLocality.replace('_', ' ')}
+              </p>
             </div>
-            <dl className="space-y-3 rounded-2xl bg-canvas p-5 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-muted">Locality</dt>
-                <dd className="font-medium capitalize text-ink">{aiLocality.replace('_', ' ')}</dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-muted">Home</dt>
-                <dd className="font-medium text-ink">
-                  {aiBhk} BHK · {formatNumber(aiSqft)} sq ft
-                </dd>
-              </div>
-              <div className="flex justify-between border-t border-line pt-3 text-base">
-                <dt className="font-medium text-ink">Estimated value</dt>
-                <dd className="font-semibold text-brand">₹{(estimatedValue / 10000000).toFixed(2)} Cr</dd>
-              </div>
-            </dl>
-            <p className="text-sm leading-relaxed text-muted">
-              Based on 2,400+ recent registered sales, sub-registrar land rates and current demand in the area.
-            </p>
-            <div className="space-y-2.5">
-              <p className="text-sm font-semibold text-ink">Email me the full report</p>
-              <EnquiryForm
-                source="VALUATION_REPORT"
-                message={`Valuation report: ${aiBhk} BHK, ${aiSqft} sq ft in ${aiLocality.replace('_', ' ')} (est. ₹${(estimatedValue / 10000000).toFixed(2)} Cr).`}
-                submitLabel="Send my report"
-                successText="Done! Your detailed report is on its way to your inbox."
-              />
-            </div>
-          </div>
-        </div>
+          }
+          points={['Comparable recent sales in your area', 'Rental yield and one-year price outlook', 'Reviewed by a local property expert']}
+          promises={[
+            { icon: BadgeCheck, text: 'Free detailed report' },
+            { icon: Mail, text: 'Sent to your inbox' },
+            { icon: ShieldCheck, text: 'Details kept private' },
+          ]}
+          formTitle="Get the detailed report"
+          formSubtitle="We'll email the full PDF and an expert can walk you through it."
+          onClose={() => setShowAiModal(false)}
+        >
+          <EnquiryForm
+            source="VALUATION_REPORT"
+            message={`Valuation report: ${aiBhk} BHK, ${aiSqft} sq ft in ${aiLocality.replace('_', ' ')} (est. ₹${(estimatedValue / 10000000).toFixed(2)} Cr).`}
+            submitLabel="Send my report"
+            options={{ label: 'Planning to', values: ['Sell', 'Rent out', 'Just curious'] }}
+            successTitle="Your detailed report is on its way."
+            nextSteps={['Check your inbox for the PDF in a few minutes.', 'An expert may call to fine-tune the estimate.', 'Ready to sell? We can list it for you, free.']}
+            onDone={() => setShowAiModal(false)}
+          />
+        </LeadDialog>
       )}
 
       {/* Developer contact modal */}
@@ -888,7 +893,7 @@ export default function HomePage() {
           action={
             activeService.id === 'valuation'
               ? {
-                  label: 'Try the instant estimate',
+                  label: 'Or try the instant estimate',
                   onClick: () => {
                     setActiveService(null);
                     document.getElementById('valuation')?.scrollIntoView({ behavior: 'smooth' });
@@ -907,41 +912,52 @@ export default function HomePage() {
       )}
 
       {selectedDeveloper && (
-        <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
-          <div className="w-full max-w-md space-y-5 rounded-card bg-white p-6 shadow-lift">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <h3 id="dev-modal-title" className="text-lg font-semibold text-ink">
-                  {selectedDeveloper.name}
-                </h3>
-                <p className="text-xs text-muted">RERA {selectedDeveloper.rera}</p>
+        <LeadDialog
+          titleId="dev-modal-title"
+          icon={Building2}
+          eyebrow="Builder desk"
+          title={selectedDeveloper.name}
+          intro={
+            <>
+              <span className="mb-2 inline-flex rounded-full bg-white/10 px-2.5 py-1 text-xs font-medium text-white/80">RERA {selectedDeveloper.rera}</span>
+              <span className="block">{selectedDeveloper.desc}</span>
+            </>
+          }
+          highlight={
+            <dl className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-white/5 p-4">
+                <dt className="text-xs text-white/60">Delivered</dt>
+                <dd className="mt-0.5 text-lg font-bold">{selectedDeveloper.delivered}</dd>
               </div>
-              <button onClick={() => setSelectedDeveloper(null)} aria-label="Close" className="rounded-full p-1.5 text-muted hover:bg-canvas hover:text-ink">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <p className="text-sm text-ink/75">{selectedDeveloper.desc}</p>
-            <p className="flex items-center gap-2 rounded-xl bg-gold-tint p-3 text-sm text-ink">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-gold-deep" />
-              Direct builder desk with zero brokerage.
-            </p>
-            <EnquiryForm
-              key={selectedDeveloper.name}
-              source="DEVELOPER_DESK"
-              message={`Interested in projects by ${selectedDeveloper.name} (${selectedCity}).`}
-              submitLabel="Get a call from the builder desk"
-            />
-            <a
-              href="https://wa.me/919000072227"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 text-sm font-medium text-brand hover:underline"
-            >
-              <MessageSquare className="h-4 w-4" />
-              Or WhatsApp the desk
-            </a>
-          </div>
-        </div>
+              <div className="rounded-2xl bg-white/5 p-4">
+                <dt className="text-xs text-white/60">Live projects</dt>
+                <dd className="mt-0.5 text-lg font-bold">{selectedDeveloper.active}</dd>
+              </div>
+            </dl>
+          }
+          points={['Direct builder pricing with zero brokerage', 'Priority site visits and unit selection', 'Early access to new launches']}
+          formTitle="Talk to the builder desk"
+          formSubtitle="Get prices, floor plans and a site-visit slot."
+          onClose={() => setSelectedDeveloper(null)}
+        >
+          <EnquiryForm
+            key={selectedDeveloper.name}
+            source="DEVELOPER_DESK"
+            message={`Interested in projects by ${selectedDeveloper.name} (${selectedCity}).`}
+            submitLabel="Get a call from the builder desk"
+            options={{ label: 'Interested in', values: ['Ongoing projects', 'Upcoming launches', 'Site visit'] }}
+            onDone={() => setSelectedDeveloper(null)}
+          />
+          <a
+            href="https://wa.me/919000072227"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-brand hover:underline"
+          >
+            <MessageSquare className="h-4 w-4" />
+            Or WhatsApp the desk
+          </a>
+        </LeadDialog>
       )}
     </div>
   );
