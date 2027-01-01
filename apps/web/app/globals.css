@@ -3,6 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* EstateFlow palette: deep emerald + gold (space-separated RGB for Tailwind alpha support).
+       Matches the voice advisor popup's dark-emerald/gold theme. */
+    --c-ink: 10 46 36; /* #0a2e24 deep emerald */
+    --c-ink-soft: 20 66 52; /* #144234 */
+    --c-gold: 217 178 110; /* #d9b26e */
+    --c-gold-deep: 170 133 66; /* #aa8542 */
+    --c-gold-tint: 247 240 225; /* #f7f0e1 */
+    --c-canvas: 242 245 242; /* #f2f5f2 */
+    --c-line: 225 232 227; /* #e1e8e3 */
+    --c-muted: 94 110 102; /* #5e6e66 */
+  }
   html,
   body {
     overflow-x: clip;

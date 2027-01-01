@@ -67,11 +67,16 @@ const config: Config = {
         'secondary-container': '#dfe2ee',
         'error-container': '#ffdad6',
         'on-primary-fixed': '#002114',
-        ink: { DEFAULT: '#161513', soft: '#2a2825' },
-        gold: { DEFAULT: '#d9b884', deep: '#b8955a', tint: '#f6efe2' },
-        canvas: '#f3f2ef',
-        line: '#ebe8e3',
-        muted: '#6b6760',
+        // Palette lives in CSS variables (app/globals.css) so it can be swapped in one place.
+        ink: { DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)', soft: 'rgb(var(--c-ink-soft) / <alpha-value>)' },
+        gold: {
+          DEFAULT: 'rgb(var(--c-gold) / <alpha-value>)',
+          deep: 'rgb(var(--c-gold-deep) / <alpha-value>)',
+          tint: 'rgb(var(--c-gold-tint) / <alpha-value>)',
+        },
+        canvas: 'rgb(var(--c-canvas) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        muted: 'rgb(var(--c-muted) / <alpha-value>)',
         brand: {
           DEFAULT: '#0f6b4f',
           hover: '#0c5a42',
@@ -117,8 +122,8 @@ const config: Config = {
         'headline-sm': ['18px', { lineHeight: '26px', fontWeight: '700' }],
       },
       boxShadow: {
-        card: '0 1px 2px rgba(22,21,19,.04), 0 8px 24px -12px rgba(22,21,19,.12)',
-        lift: '0 12px 32px -12px rgba(22,21,19,.18)',
+        card: '0 1px 2px rgba(10,46,36,.04), 0 8px 24px -12px rgba(10,46,36,.12)',
+        lift: '0 12px 32px -12px rgba(10,46,36,.18)',
       },
       borderRadius: { card: '1.25rem' },
       maxWidth: { site: '1200px' },
