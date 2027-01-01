@@ -12,6 +12,8 @@ import { DEMO_PROPERTIES, DEMO_PROJECTS } from '../lib/mockData';
 import { ValuationSection } from '../components/home/ValuationSection';
 import { ListingCard } from '../components/home/ListingCard';
 import { HeroMedia } from '../components/home/HeroMedia';
+import { CompareModal } from '../components/home/CompareModal';
+import { EnquiryForm } from '../components/home/EnquiryForm';
 import { responsiveSrc } from '../lib/responsiveImage';
 import {
   TrendingUp,
@@ -95,6 +97,7 @@ export default function HomePage() {
   // VIP Newsletter State
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [subscribedMessage, setSubscribedMessage] = useState(false);
+  const [newsletterError, setNewsletterError] = useState('');
 
   // Dynamic CMS State from Admin Control Panel
   const [cmsBadgeText, setCmsBadgeText] = useState("India's Premier Sovereign Real Estate Marketplace");
@@ -252,7 +255,7 @@ export default function HomePage() {
     },
   ];
 
-  const corridors = [
+  const hydCorridors = [
     {
       name: 'Gachibowli & Nanakramguda',
       href: '/search?locality=Gachibowli',
@@ -268,6 +271,23 @@ export default function HomePage() {
       stats: '₹10,800/sq ft avg · 1,820 listings · 14.2% growth this year',
     },
   ];
+  const blrCorridors: typeof hydCorridors = [
+    {
+      name: 'Whitefield & ITPL',
+      href: '/search?city=Bengaluru&locality=Whitefield',
+      tag: 'IT corridor',
+      image: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+      stats: '₹8,900/sq ft avg · 4,120 listings · 10.5% growth this year',
+    },
+    {
+      name: 'Sarjapur Road & Electronic City',
+      href: '/search?city=Bengaluru&locality=Sarjapur',
+      tag: 'South-east growth belt',
+      image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+      stats: '₹7,600/sq ft avg · 3,380 listings · 12.8% growth this year',
+    },
+  ];
+  const corridors = selectedCity === 'Bengaluru' ? blrCorridors : hydCorridors;
 
   const cityVideo = selectedCity === 'Bengaluru' ? cmsHeroVideoBengaluru : cmsHeroVideo;
 
@@ -654,7 +674,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. Growth corridors */}
-      <section className="container-site mt-6" aria-labelledby="corridor-heading">
+      <section data-testid="corridors" className="container-site mt-6" aria-labelledby="corridor-heading">
         <div className="panel">
           <div className="mb-8 max-w-2xl space-y-2">
             <h2 id="corridor-heading" className="h-section">
@@ -719,9 +739,20 @@ export default function HomePage() {
                 </p>
               ) : (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
-                    setSubscribedMessage(true);
+                    setNewsletterError('');
+                    try {
+                      const res = await fetch('/api/v1/newsletter', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: newsletterEmail, city: selectedCity }),
+                      });
+                      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || 'Could not sign you up.');
+                      setSubscribedMessage(true);
+                    } catch (err) {
+                      setNewsletterError(err instanceof Error ? err.message : 'Could not sign you up.');
+                    }
                   }}
                   className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row sm:rounded-full sm:bg-white sm:p-1.5"
                 >
@@ -744,6 +775,11 @@ export default function HomePage() {
                     Join the circle
                   </button>
                 </form>
+              )}
+              {newsletterError && (
+                <p role="alert" className="mt-3 text-sm text-red-300">
+                  {newsletterError}
+                </p>
               )}
             </div>
           </div>
@@ -781,14 +817,27 @@ export default function HomePage() {
             <p className="text-sm leading-relaxed text-muted">
               Based on 2,400+ recent registered sales, sub-registrar land rates and current demand in the area.
             </p>
-            <button onClick={() => setShowAiModal(false)} className="btn-primary w-full">
-              Done
-            </button>
+            <div className="space-y-2.5">
+              <p className="text-sm font-semibold text-ink">Email me the full report</p>
+              <EnquiryForm
+                source="VALUATION_REPORT"
+                message={`Valuation report: ${aiBhk} BHK, ${aiSqft} sq ft in ${aiLocality.replace('_', ' ')} (est. ₹${(estimatedValue / 10000000).toFixed(2)} Cr).`}
+                submitLabel="Send my report"
+                successText="Done! Your detailed report is on its way to your inbox."
+              />
+            </div>
           </div>
         </div>
       )}
 
       {/* Developer contact modal */}
+      {showCompareModal && comparedProperties.length > 0 && (
+        <CompareModal
+          properties={DEMO_PROPERTIES.filter((p) => comparedProperties.includes(p.id))}
+          onClose={() => setShowCompareModal(false)}
+        />
+      )}
+
       {selectedDeveloper && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
           <div className="w-full max-w-md space-y-5 rounded-card bg-white p-6 shadow-lift">
@@ -808,15 +857,21 @@ export default function HomePage() {
               <CheckCircle2 className="h-4 w-4 shrink-0 text-gold-deep" />
               Direct builder desk with zero brokerage.
             </p>
-            <div className="flex gap-2">
-              <a href="https://wa.me/919000072227" target="_blank" rel="noopener noreferrer" className="btn-primary flex-1">
-                <MessageSquare className="h-4 w-4" />
-                WhatsApp the desk
-              </a>
-              <button onClick={() => setSelectedDeveloper(null)} className="btn-secondary">
-                Close
-              </button>
-            </div>
+            <EnquiryForm
+              key={selectedDeveloper.name}
+              source="DEVELOPER_DESK"
+              message={`Interested in projects by ${selectedDeveloper.name} (${selectedCity}).`}
+              submitLabel="Get a call from the builder desk"
+            />
+            <a
+              href="https://wa.me/919000072227"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 text-sm font-medium text-brand hover:underline"
+            >
+              <MessageSquare className="h-4 w-4" />
+              Or WhatsApp the desk
+            </a>
           </div>
         </div>
       )}

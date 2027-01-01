@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Check, MapPin, MessageCircle, Plus, ShieldCheck } from 'lucide-react';
 import { formatNumber } from '@estateflow/ui';
 import type { DEMO_PROPERTIES } from '../../lib/mockData';
 import { responsiveSrc } from '../../lib/responsiveImage';
+import { formatListingPrice } from '../../lib/formatPrice';
 
 export type ListingProperty = (typeof DEMO_PROPERTIES)[number];
 
@@ -14,8 +16,6 @@ export interface ListingCardProps {
   onToggleCompare: (id: string, e: React.MouseEvent) => void;
 }
 
-const formatPrice = (p: ListingProperty) =>
-  p.transactionType === 'RENT' ? `₹${(p.price / 1000).toFixed(0)}k/mo` : `₹${(p.price / 10000000).toFixed(2)} Cr`;
 
 const TYPE_LABEL: Record<string, string> = {
   BUY: 'For sale',
@@ -29,7 +29,7 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
   return (
     <article
       data-testid="listing-card"
-      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-300 hover:shadow-lift"
+      className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-300 hover:shadow-lift"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
         <img
@@ -53,7 +53,7 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
           type="button"
           onClick={(e) => onToggleCompare(p.id, e)}
           aria-pressed={isCompared}
-          className={`absolute right-3 top-3 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur transition-colors ${
+          className={`absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium backdrop-blur transition-colors ${
             isCompared ? 'bg-ink text-gold' : 'bg-white/95 text-ink hover:bg-white'
           }`}
         >
@@ -64,10 +64,15 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-2xl font-bold text-ink">{formatPrice(p)}</p>
+          <p className="text-2xl font-bold text-ink">{formatListingPrice(p)}</p>
           <span className="shrink-0 text-xs text-muted">{TYPE_LABEL[p.transactionType] || p.transactionType}</span>
         </div>
-        <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug text-ink">{p.title}</h3>
+        <h3 className="mt-1.5 line-clamp-2 break-words text-[15px] font-medium leading-snug text-ink">
+          {/* Stretched link: the whole card opens the listing; Compare and WhatsApp sit above it. */}
+          <Link href={`/property/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline">
+            {p.title}
+          </Link>
+        </h3>
         <p className="mt-1.5 flex items-center gap-1 text-sm text-muted">
           <MapPin className="h-3.5 w-3.5 shrink-0" />
           <span className="truncate">
@@ -102,7 +107,7 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Message ${agentName} on WhatsApp`}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-brand transition-colors hover:border-brand hover:bg-brand-tint"
+            className="relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-brand transition-colors hover:border-brand hover:bg-brand-tint"
           >
             <MessageCircle className="h-[18px] w-[18px]" />
           </a>

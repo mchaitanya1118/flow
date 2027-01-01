@@ -222,6 +222,95 @@ export const checks = [
     },
   },
   {
+    name: 'listing-link',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const href = await page.$eval('[data-testid="listing-card"] a[href^="/property/"]', (a) => a.getAttribute('href')).catch(() => null);
+      if (!href) return 'listing card has no link to /property/...';
+      const card = await page.$('[data-testid="listing-card"]');
+      await card.evaluate((c) => c.scrollIntoView({ block: 'center' }));
+      await new Promise((r) => setTimeout(r, 300));
+      const box = await card.boundingBox();
+      // Click the card body (below the photo, away from Compare/WhatsApp); Next.js navigates client-side.
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
+      const went = await page.waitForFunction((h) => location.pathname === h, { timeout: 30000 }, href).catch(() => null);
+      if (!went) return `clicking the card went to ${page.url()}, expected ${href}`;
+      return null;
+    },
+  },
+  {
+    name: 'listing-price',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      for (const tab of ['All', 'Commercial']) {
+        await page.evaluate((t) => [...document.querySelectorAll('button')].find((b) => b.offsetParent && b.innerText.trim() === t && b.closest('section'))?.click(), tab);
+        await new Promise((r) => setTimeout(r, 300));
+        const bad = await page.$$eval('[data-testid="listing-card"]', (cs) => cs.map((c) => c.querySelector('p')?.innerText || '').filter((t) => /₹0\.\d+ Cr/.test(t)));
+        if (bad.length) return `${tab}: nonsense prices ${bad.join(', ')}`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'compare-modal',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const toggles = await page.$$('[data-testid="listing-card"] button[aria-pressed]');
+      if (toggles.length < 2) return 'fewer than 2 compare toggles';
+      await toggles[0].click(); await toggles[1].click();
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.includes('Compare now'))?.click());
+      const modal = await page.waitForSelector('[data-testid="compare-modal"]', { timeout: 3000 }).catch(() => null);
+      if (!modal) return '"Compare now" did not open a comparison';
+      const cols = await page.$$eval('[data-testid="compare-modal"] [data-testid="compare-col"]', (c) => c.length);
+      if (cols !== 2) return `comparison shows ${cols} homes, expected 2`;
+      return null;
+    },
+  },
+  {
+    name: 'corridors-city',
+    widths: [1440],
+    path: '/',
+    before: (page) => page.evaluateOnNewDocument(() => localStorage.setItem('estateflow_city', 'Bengaluru')),
+    run: async (page) => {
+      const txt = await page.$eval('[data-testid="corridors"]', (s) => s.innerText).catch(() => null);
+      if (txt === null) return 'missing [data-testid="corridors"]';
+      if (/Gachibowli|Kokapet/.test(txt)) return 'Bengaluru selected but corridors show Hyderabad areas';
+      return null;
+    },
+  },
+  {
+    name: 'enquiry-forms',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const posts = [];
+      page.on('request', (r) => r.method() === 'POST' && posts.push({ url: r.url(), body: r.postData() }));
+      // Developer desk enquiry
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.includes('Contact developer'))?.click());
+      const form = await page.waitForSelector('[role="dialog"] [data-testid="enquiry-form"]', { timeout: 3000 }).catch(() => null);
+      if (!form) return 'developer popup has no enquiry form';
+      await page.type('[role="dialog"] input[name="name"]', 'Test Buyer');
+      await page.type('[role="dialog"] input[name="phone"]', '9876543210');
+      await page.type('[role="dialog"] input[name="email"]', 'buyer@example.com');
+      await page.click('[role="dialog"] [data-testid="enquiry-form"] button[type="submit"]');
+      const ok = await page.waitForSelector('[role="dialog"] [data-testid="enquiry-success"]', { timeout: 5000 }).catch(() => null);
+      if (!ok) return 'developer enquiry showed no success message';
+      const lead = posts.find((p) => p.url.endsWith('/api/leads'));
+      if (!lead || !lead.body.includes('9876543210')) return 'developer enquiry was not sent to /api/leads';
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => document.querySelector('[role="dialog"] button[aria-label="Close"]')?.click());
+      // Newsletter
+      await page.type('#circle-email', 'buyer@example.com');
+      await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.innerText.includes('Join the circle'))?.click());
+      await new Promise((r) => setTimeout(r, 1500));
+      if (!posts.some((p) => p.url.endsWith('/api/v1/newsletter') && p.body.includes('buyer@example.com'))) return 'newsletter sign-up was not sent to /api/v1/newsletter';
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
@@ -271,6 +360,7 @@ async function main() {
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.setViewport({ width, height: 900 });
+        if (check.before) await check.before(page);
         let reason = null;
         try {
           const res = await page.goto(BASE_URL + check.path, { waitUntil: 'networkidle2', timeout: 60000 });
