@@ -499,7 +499,7 @@ export default function HomePage() {
               aria-haspopup="dialog"
               className="group flex flex-col items-center gap-2 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-tint transition-colors group-hover:bg-gold sm:h-14 sm:w-14 lg:h-[clamp(2.75rem,7svh,3.5rem)] lg:w-[clamp(2.75rem,7svh,3.5rem)]">
+              <span data-allow-colour className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent transition-colors group-hover:bg-accent-deep sm:h-14 sm:w-14 lg:h-[clamp(2.75rem,7svh,3.5rem)] lg:w-[clamp(2.75rem,7svh,3.5rem)]">
                 <svc.icon className="h-6 w-6 text-ink" />
               </span>
               <span className="text-xs font-medium leading-tight text-ink sm:text-sm">{svc.label}</span>

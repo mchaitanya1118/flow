@@ -542,6 +542,8 @@ export const checks = [
       if (!gold(btn)) return `Search button is not gold (${btn})`;
       const h2 = await page.evaluate(() => getComputedStyle(document.querySelector('h1 span')).color);
       if (!gold(h2)) return `hero heading second line is not gold (${h2})`;
+      const tile = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="service-item"] > span')).backgroundColor);
+      if (!gold(tile)) return `service icon background is not gold (${tile})`;
       return null;
     },
   },
