@@ -26,3 +26,13 @@ Make EstateFlow feel like a modern, premium property platform that buyers and in
 
 ## Left to the builder
 Exact spacing/sizes, section order below the hero, icon choices, motion details.
+
+## Update 2027-01-01 — Square Yards-style layout (user decision)
+The user asked for a layout like squareyards.com, keeping EstateFlow's own colours:
+- Dark (ink) top bar with white links and gold outline/solid buttons.
+- Photo/video hero with a bold sans headline and a tabbed search bar (Buy / Rent / Projects / Valuation / Post property / Agents) attached to a white bar with city select, locality search and a gold Search button.
+- Light grey page with white rounded panels for each section; dark active filter chips.
+- A row of service icons (home loans, interiors, valuation, stamp duty, RERA check, post property).
+- Headings in bold sans (Plus Jakarta Sans), not serif.
+- Palette unchanged: ink #161513, gold #d9b884, brand green kept only for WhatsApp/success.
+- No Square Yards name, logo, imagery or copy.

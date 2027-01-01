@@ -43,15 +43,15 @@ const columns = [
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="mt-24 w-full bg-ink text-white/70">
+    <footer className="mt-12 w-full bg-ink text-white/70">
       <div className="container-site pb-10 pt-16 sm:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_repeat(3,1fr)] lg:gap-10">
           <div className="max-w-sm space-y-5">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gold font-serif text-base font-semibold text-ink">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold text-base font-extrabold text-ink">
                 E
               </span>
-              <span className="font-serif text-2xl font-semibold tracking-tight text-white">
+              <span className="text-2xl font-extrabold tracking-tight text-white">
                 Estate<span className="text-gold">Flow</span>
               </span>
             </Link>
@@ -96,7 +96,7 @@ export const Footer: React.FC = () => {
 
         <div
           aria-hidden="true"
-          className="mt-16 select-none overflow-hidden whitespace-nowrap font-serif text-[18vw] font-semibold leading-none tracking-tight text-white/[0.04] lg:text-[200px]"
+          className="mt-16 select-none overflow-hidden whitespace-nowrap text-[18vw] font-extrabold leading-none tracking-tight text-white/[0.04] lg:text-[200px]"
         >
           EstateFlow
         </div>

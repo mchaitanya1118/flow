@@ -68,16 +68,16 @@ export function WhatsAppWidget() {
             type="button"
             onClick={() => setIsVoiceAdvisorOpen(true)}
             style={{ width: '56px', height: '56px', minWidth: '56px', minHeight: '56px', borderRadius: '9999px' }}
-            className="w-14 h-14 rounded-full bg-slate-950 hover:bg-slate-900 text-white shadow-2xl hover:shadow-emerald-900/40 border border-slate-700/80 transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center shrink-0 relative aspect-square"
+            className="w-14 h-14 rounded-full bg-ink hover:bg-ink-soft text-gold shadow-2xl border border-gold/30 transition-all duration-300 transform hover:scale-110 active:scale-95 cursor-pointer flex items-center justify-center shrink-0 relative aspect-square"
             aria-label="Open Voice Advisor AI Popup"
           >
-            <span className="animate-ping absolute inline-flex h-9 w-9 rounded-full bg-emerald-400/40 opacity-75"></span>
+            <span className="animate-ping absolute inline-flex h-9 w-9 rounded-full bg-gold/30 opacity-75"></span>
             <Phone className="w-6 h-6 text-emerald-400 fill-emerald-400/20 relative z-10" />
           </button>
 
           {/* Hover Tooltip Card to the Left */}
           {isPhoneHovered && (
-            <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 bg-slate-900 text-white text-xs font-extrabold px-3.5 py-2 rounded-2xl whitespace-nowrap shadow-2xl border border-slate-700 animate-in fade-in slide-in-from-right-2">
+            <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-2 bg-ink text-white text-xs font-semibold px-3.5 py-2 rounded-xl whitespace-nowrap shadow-2xl border border-white/10 animate-in fade-in slide-in-from-right-2">
               <Bot className="w-4 h-4 text-amber-300" />
               <span>
                 <span className="text-amber-300 font-extrabold">Ava Voice AI</span> • <span className="text-emerald-400">Call Now</span>

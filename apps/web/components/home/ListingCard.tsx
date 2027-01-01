@@ -28,7 +28,7 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
   return (
     <article
       data-testid="listing-card"
-      className="group flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-white shadow-card transition-shadow duration-300 hover:shadow-lift"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow duration-300 hover:shadow-lift"
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-ink">
         <img
@@ -59,7 +59,7 @@ export function ListingCard({ property: p, isCompared, onToggleCompare }: Listin
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="font-serif text-2xl font-semibold text-ink">{formatPrice(p)}</p>
+          <p className="text-2xl font-bold text-ink">{formatPrice(p)}</p>
           <span className="shrink-0 text-xs text-muted">{TYPE_LABEL[p.transactionType] || p.transactionType}</span>
         </div>
         <h3 className="mt-1.5 line-clamp-2 text-[15px] font-medium leading-snug text-ink">{p.title}</h3>

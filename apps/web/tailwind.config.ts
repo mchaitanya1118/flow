@@ -69,7 +69,7 @@ const config: Config = {
         'on-primary-fixed': '#002114',
         ink: { DEFAULT: '#161513', soft: '#2a2825' },
         gold: { DEFAULT: '#d9b884', deep: '#b8955a', tint: '#f6efe2' },
-        canvas: '#faf9f7',
+        canvas: '#f3f2ef',
         line: '#ebe8e3',
         muted: '#6b6760',
         brand: {

@@ -52,10 +52,9 @@ export function ValuationSection({
   onRequestReport,
 }: ValuationSectionProps) {
   return (
-    <section className="py-20 sm:py-28" aria-labelledby="valuation-heading">
-      <div className="container-site grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+    <section id="valuation" className="container-site mt-6" aria-labelledby="valuation-heading">
+      <div className="panel grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div className="max-w-lg space-y-5">
-          <p className="eyebrow">Instant valuation</p>
           <h2 id="valuation-heading" className="h-section">
             What is your home worth today?
           </h2>
@@ -77,7 +76,7 @@ export function ValuationSection({
           </ul>
         </div>
 
-        <div className="card p-6 sm:p-8">
+        <div className="rounded-2xl border border-line p-5 sm:p-7">
           <div className="mb-6 flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-ink">
               <BarChart3 className="h-5 w-5 text-gold" />
@@ -123,7 +122,7 @@ export function ValuationSection({
 
             <div className="rounded-2xl bg-ink p-5 text-white">
               <p className="text-sm text-white/60">Estimated fair value</p>
-              <p className="mt-1 font-serif text-3xl font-semibold text-gold sm:text-4xl">
+              <p className="mt-1 text-3xl font-bold text-gold sm:text-4xl">
                 ₹{(estimatedValue / 10000000).toFixed(2)} Cr
               </p>
               <div className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 text-sm">
@@ -138,7 +137,7 @@ export function ValuationSection({
               </div>
             </div>
 
-            <button type="button" onClick={onRequestReport} className="btn-primary w-full">
+            <button type="button" onClick={onRequestReport} className="btn-gold w-full">
               Get the full report
               <ArrowRight className="h-4 w-4" />
             </button>

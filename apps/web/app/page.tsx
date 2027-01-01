@@ -39,6 +39,13 @@ import {
   Lock,
   Heart,
   MessageSquare,
+  Landmark,
+  Sofa,
+  BarChart3,
+  Receipt,
+  FileSignature,
+  Scale,
+  Globe,
 } from 'lucide-react';
 
 // CMS strings are sometimes stored in all caps; show them in sentence case.
@@ -304,6 +311,17 @@ export default function HomePage() {
     },
   ];
 
+  const services = [
+    { href: '/home-loans', label: 'Home loans', icon: Landmark },
+    { href: '/interiors', label: 'Interiors', icon: Sofa },
+    { href: '/valuation', label: 'Valuation', icon: BarChart3 },
+    { href: '/stamp-duty', label: 'Stamp duty', icon: Receipt },
+    { href: '/rera-check', label: 'RERA check', icon: ShieldCheck },
+    { href: '/rent-agreement', label: 'Rent agreement', icon: FileSignature },
+    { href: '/title-clearance', label: 'Legal check', icon: Scale },
+    { href: '/nri-desk', label: 'NRI desk', icon: Globe },
+  ];
+
   const inventoryPills: { id: typeof inventoryTab; label: string }[] = [
     { id: 'ALL', label: 'All' },
     { id: 'VILLA', label: 'Villas' },
@@ -333,55 +351,11 @@ export default function HomePage() {
           { value: '14,200+', label: 'homes' },
         ];
 
-  const tickerItems =
-    selectedCity === 'Bengaluru'
-      ? [
-          { label: 'Demand', text: 'Indiranagar penthouses up 15.8% year on year (avg ₹14,500/sq ft)' },
-          { label: 'Just sold', text: '5 BHK home in Sadashivnagar for ₹8.50 Cr' },
-          { label: 'New RERA approval', text: 'Prestige Tech Ridge Towers' },
-          { label: 'Buyers', text: '2,150+ active buyers in Bengaluru' },
-        ]
-      : [
-          { label: 'Demand', text: 'Kokapet Neopolis 3 BHK prices up 14.2% year on year (avg ₹10,800/sq ft)' },
-          { label: 'Just sold', text: 'Triplex villa in Jubilee Hills for ₹6.85 Cr' },
-          { label: 'New RERA approval', text: 'Prestigio Sky Tower phase 2' },
-          { label: 'Buyers', text: '1,480+ active buyers in Hyderabad' },
-        ];
 
   return (
     <div className="w-full bg-canvas text-ink antialiased">
-      {/* 1. Market ticker */}
-      <div className="relative z-30 flex w-full items-center overflow-hidden bg-ink py-2.5 text-[13px] text-white/80">
-        <div className="flex shrink-0 items-center gap-2 border-r border-white/10 bg-ink pl-5 pr-4 sm:pl-8">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-60"></span>
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-gold"></span>
-          </span>
-          <span className="font-medium text-gold">{selectedCity} market</span>
-        </div>
-        <div className="mx-4 flex-1 overflow-hidden whitespace-nowrap">
-          <div className="animate-marquee flex items-center gap-10">
-            {[0, 1].map((copy) => (
-              <div key={copy} className="flex items-center gap-10" aria-hidden={copy === 1}>
-                {tickerItems.map((item) => (
-                  <span key={item.label}>
-                    <span className="text-gold">{item.label}</span>
-                    <span className="mx-2 text-white/30">·</span>
-                    {item.text}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="hidden shrink-0 items-center gap-1.5 border-l border-white/10 bg-ink pl-4 pr-8 md:flex">
-          <ShieldCheck className="h-3.5 w-3.5 text-gold" />
-          {selectedCity === 'Bengaluru' ? 'KA-RERA monitored' : 'TS-RERA monitored'}
-        </div>
-      </div>
-
-      {/* 2. Hero with video and search */}
-      <section className="relative isolate flex min-h-[640px] w-full items-center overflow-hidden bg-ink pb-16 pt-20 text-white sm:min-h-[80svh] sm:pb-20 sm:pt-24">
+      {/* 1. Hero with video and tabbed search */}
+      <section className="relative isolate w-full overflow-hidden bg-ink text-white">
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           <video
             ref={videoRef}
@@ -396,141 +370,134 @@ export default function HomePage() {
           >
             <source src={cmsHeroVideo} type="video/mp4" />
           </video>
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/55 to-ink/90" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(22,21,19,0.6),transparent_60%)]" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/20" />
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink/70 to-transparent" />
+          <div className="absolute inset-0 bg-ink/50 sm:hidden" />
         </div>
 
-        <div className="container-site">
-          <div className="max-w-3xl space-y-6">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-sm text-gold backdrop-blur">
+        <div className="container-site pb-16 pt-14 sm:pb-24 sm:pt-20">
+          <div className="max-w-3xl space-y-5">
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-ink/40 px-3.5 py-1.5 text-sm font-medium text-gold backdrop-blur">
               <ShieldCheck className="h-4 w-4" />
               {toSentenceCase(cmsBadgeText)}
             </p>
             <h1 className="h-display text-white">
-              {cmsHeading1} <span className="italic text-gold">{cmsHeading2}</span>
+              {cmsHeading1}
+              <br />
+              <span className="text-gold">{cmsHeading2}</span>
             </h1>
-            <p className="max-w-xl text-base leading-relaxed text-white/75 sm:text-lg">{cmsSubheading}</p>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-white/85 sm:text-lg">
+              <span>Verified homes across {selectedCity}, from search to keys.</span>
+              <span className="inline-flex items-center gap-2 font-semibold text-gold">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                {heroStats[2].value} {heroStats[2].label}
+              </span>
+            </p>
           </div>
 
-          {/* Search card */}
-          <div className="mt-10 max-w-5xl rounded-3xl bg-white p-3 text-ink shadow-lift sm:p-4">
-            <div className="flex flex-col gap-3 border-b border-line px-1 pb-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none]" role="tablist" aria-label="Search type">
-                {searchTabs.map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                      activeTab === tab.id ? 'bg-ink text-white' : 'text-ink/70 hover:bg-canvas hover:text-ink'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              <div data-testid="city-switch" className="flex shrink-0 rounded-full bg-canvas p-1" role="group" aria-label="City">
+          {/* Tabbed search */}
+          <div className="mt-10 max-w-4xl">
+            <div className="flex gap-1 overflow-x-auto [scrollbar-width:none]" role="tablist" aria-label="Search type">
+              {searchTabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative shrink-0 rounded-t-xl border border-b-0 px-4 py-3 text-sm font-semibold backdrop-blur transition-colors sm:px-6 ${
+                    activeTab === tab.id
+                      ? 'border-white/25 bg-white/20 text-white'
+                      : 'border-white/10 bg-ink/50 text-white/75 hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                  {activeTab === tab.id && <span className="absolute inset-x-4 bottom-1.5 h-0.5 rounded-full bg-gold" />}
+                </button>
+              ))}
+              <Link
+                href="/post-property"
+                className="relative shrink-0 rounded-t-xl border border-b-0 border-white/10 bg-ink/50 px-4 py-3 text-sm font-semibold text-white/75 backdrop-blur transition-colors hover:text-white sm:px-6"
+              >
+                Post property
+                <span className="absolute -top-2 right-2 rounded bg-gold px-1.5 text-[10px] font-bold leading-4 text-ink">Free</span>
+              </Link>
+            </div>
+
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex flex-col gap-2 rounded-2xl rounded-tl-none bg-white p-2 text-ink shadow-lift sm:flex-row sm:items-center sm:gap-0"
+            >
+              <div data-testid="city-switch" className="flex shrink-0 gap-1 rounded-xl bg-canvas p-1 sm:mr-2" role="group" aria-label="City">
                 {(['Hyderabad', 'Bengaluru'] as const).map((city) => (
                   <button
                     key={city}
                     type="button"
                     aria-pressed={selectedCity === city}
                     onClick={() => changeCity(city)}
-                    className={`flex-1 rounded-full px-4 py-1.5 text-sm font-medium transition-colors sm:flex-none ${
-                      selectedCity === city ? 'bg-white text-ink shadow-sm' : 'text-muted hover:text-ink'
+                    className={`flex-1 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors ${
+                      selectedCity === city ? 'bg-ink text-white' : 'text-muted hover:text-ink'
                     }`}
                   >
                     {city}
                   </button>
                 ))}
               </div>
-            </div>
-
-            <form onSubmit={handleSearchSubmit} className="grid gap-2 pt-3 lg:grid-cols-[1.6fr_1fr_1fr_auto] lg:gap-0">
-              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas lg:border-r lg:border-line lg:rounded-none">
-                <MapPin className="h-5 w-5 shrink-0 text-gold-deep" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-medium text-muted">Location</span>
-                  <input
-                    data-testid="hero-search-location"
-                    type="text"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                    placeholder={`Search ${selectedCity} localities`}
-                    className="w-full bg-transparent text-[15px] font-medium text-ink placeholder:text-muted focus:outline-none"
-                  />
-                </span>
+              <label className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5">
+                <Search className="h-5 w-5 shrink-0 text-muted" />
+                <span className="sr-only">Locality</span>
+                <input
+                  data-testid="hero-search-location"
+                  type="text"
+                  value={searchLocation}
+                  onChange={(e) => setSearchLocation(e.target.value)}
+                  placeholder={`Search by locality in ${selectedCity}`}
+                  className="w-full bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
+                />
               </label>
-              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas lg:border-r lg:border-line lg:rounded-none">
-                <Building2 className="h-5 w-5 shrink-0 text-gold-deep" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-medium text-muted">Property type</span>
-                  <select
-                    value={propertyType}
-                    onChange={(e) => setPropertyType(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-[15px] font-medium text-ink focus:outline-none"
-                  >
-                    <option value="ALL">All types</option>
-                    <option value="APARTMENT">Apartments</option>
-                    <option value="VILLA">Villas</option>
-                    <option value="PENTHOUSE">Penthouses</option>
-                    <option value="COMMERCIAL">Commercial</option>
-                  </select>
-                </span>
-              </label>
-              <label className="flex items-center gap-3 rounded-2xl px-4 py-2.5 hover:bg-canvas">
-                <Home className="h-5 w-5 shrink-0 text-gold-deep" />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-xs font-medium text-muted">Bedrooms</span>
-                  <select
-                    value={bedrooms}
-                    onChange={(e) => setBedrooms(e.target.value)}
-                    className="w-full cursor-pointer bg-transparent text-[15px] font-medium text-ink focus:outline-none"
-                  >
-                    <option value="ANY">Any</option>
-                    <option value="2">2 BHK</option>
-                    <option value="3">3 BHK</option>
-                    <option value="4">4+ BHK</option>
-                  </select>
-                </span>
-              </label>
-              <button
-                type="submit"
-                data-testid="hero-search-submit"
-                className="btn-primary mt-1 h-14 rounded-2xl px-7 text-[15px] lg:mt-0"
-              >
-                <Search className="h-5 w-5" />
+              <button type="submit" data-testid="hero-search-submit" className="btn-gold h-12 shrink-0 px-8 text-base">
                 Search
               </button>
             </form>
           </div>
 
-          <p className="mt-6 flex flex-wrap gap-x-5 gap-y-1 text-sm text-white/70">
+          <p className="mt-6 flex flex-wrap gap-x-6 gap-y-1 text-sm text-white/75">
             {heroStats.map((s) => (
               <span key={s.label}>
-                <span className="font-semibold text-white">{s.value}</span> {s.label}
+                <span className="font-bold text-white">{s.value}</span> {s.label}
               </span>
             ))}
           </p>
         </div>
       </section>
 
+      {/* Services */}
+      <section className="container-site relative z-10 -mt-6 sm:-mt-8" aria-label="Services">
+        <div className="panel grid grid-cols-4 gap-y-6 !py-6 sm:grid-cols-8">
+          {services.map(({ href, label, icon: Icon }) => (
+            <Link key={href} href={href} className="group flex flex-col items-center gap-2 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-tint transition-colors group-hover:bg-gold sm:h-14 sm:w-14">
+                <Icon className="h-6 w-6 text-ink" />
+              </span>
+              <span className="text-xs font-medium leading-tight text-ink sm:text-sm">{label}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* 4. Featured listings */}
-      <section className="py-20 sm:py-28" aria-labelledby="listings-heading">
-        <div className="container-site">
-          <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-xl space-y-3">
-              <p className="eyebrow">Verified listings</p>
+      <section className="container-site mt-6" aria-labelledby="listings-heading">
+        <div className="panel">
+          <div className="mb-8 flex flex-col gap-5">
+            <div className="max-w-2xl space-y-2">
               <h2 id="listings-heading" className="h-section">
                 Featured homes in {selectedCity}
               </h2>
-              <p className="text-base text-muted">
+              <p className="text-sm leading-relaxed text-muted sm:text-base">
                 Every listing is RERA-checked. Add up to three to compare side by side.
               </p>
             </div>
-            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:px-0" role="tablist" aria-label="Filter listings">
+            <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8" role="tablist" aria-label="Filter listings">
               {inventoryPills.map((pill) => (
                 <button
                   key={pill.id}
@@ -538,11 +505,7 @@ export default function HomePage() {
                   role="tab"
                   aria-selected={inventoryTab === pill.id}
                   onClick={() => setInventoryTab(pill.id)}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                    inventoryTab === pill.id
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-line bg-white text-ink/75 hover:border-ink/30 hover:text-ink'
-                  }`}
+                  className={`chip ${inventoryTab === pill.id ? 'chip-active' : ''}`}
                 >
                   {pill.label}
                 </button>
@@ -570,7 +533,7 @@ export default function HomePage() {
             </div>
           )}
 
-          <div className="mt-10 flex justify-center">
+          <div className="mt-8 flex justify-center">
             <Link href={`/search?city=${selectedCity}`} className="btn-secondary">
               View all homes in {selectedCity}
               <ArrowRight className="h-4 w-4" />
@@ -618,19 +581,18 @@ export default function HomePage() {
       />
 
       {/* 5. Mortgage & yield calculator */}
-      <section className="bg-white py-20 sm:py-28" aria-labelledby="emi-heading">
-        <div className="container-site">
-          <div className="mx-auto mb-12 max-w-2xl space-y-3 text-center">
-            <p className="eyebrow">Plan your finances</p>
+      <section className="container-site mt-6" aria-labelledby="emi-heading">
+        <div className="panel">
+          <div className="mb-8 max-w-2xl space-y-2">
             <h2 id="emi-heading" className="h-section">
               EMI and rental yield calculator
             </h2>
-            <p className="text-base text-muted">
+            <p className="text-sm leading-relaxed text-muted sm:text-base">
               See your monthly payment, rental yield and Section 24 tax benefit before you commit.
             </p>
           </div>
 
-          <div className="grid overflow-hidden rounded-card border border-line lg:grid-cols-12">
+          <div className="grid overflow-hidden rounded-2xl border border-line lg:grid-cols-12">
             <div className="space-y-8 bg-white p-6 sm:p-10 lg:col-span-7">
               <RangeField
                 label="Property price"
@@ -675,7 +637,7 @@ export default function HomePage() {
               <div className="space-y-6">
                 <div>
                   <p className="text-sm text-white/60">Monthly EMI</p>
-                  <p className="mt-1 font-serif text-4xl font-semibold text-gold sm:text-5xl">
+                  <p className="mt-1 text-4xl font-bold text-gold sm:text-5xl">
                     ₹{formatNumber(calculatedEmi)}
                   </p>
                   <p className="mt-1 text-sm text-white/60">on a loan of ₹{(loanPrincipal / 100000).toFixed(1)} L</p>
@@ -704,19 +666,18 @@ export default function HomePage() {
       </section>
 
       {/* 6. Developers */}
-      <section className="py-20 sm:py-28" aria-labelledby="dev-heading">
-        <div className="container-site">
-          <div className="mb-10 max-w-xl space-y-3">
-            <p className="eyebrow">Trusted builders</p>
+      <section className="container-site mt-6" aria-labelledby="dev-heading">
+        <div className="panel">
+          <div className="mb-8 max-w-2xl space-y-2">
             <h2 id="dev-heading" className="h-section">
               Partner developers
             </h2>
-            <p className="text-base text-muted">Buy directly from RERA-registered builders with zero brokerage.</p>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">Buy directly from RERA-registered builders with zero brokerage.</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
             {developers.map((dev) => (
-              <div key={dev.name} className="card flex flex-col p-6">
+              <div key={dev.name} className="flex flex-col rounded-2xl border border-line p-6 transition-shadow hover:shadow-card">
                 <div className="flex items-center justify-between">
                   <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink">
                     <Building2 className="h-5 w-5 text-gold" />
@@ -750,14 +711,13 @@ export default function HomePage() {
       </section>
 
       {/* 7. Growth corridors */}
-      <section className="pb-20 sm:pb-28" aria-labelledby="corridor-heading">
-        <div className="container-site">
-          <div className="mb-10 max-w-xl space-y-3">
-            <p className="eyebrow">Where to invest</p>
+      <section className="container-site mt-6" aria-labelledby="corridor-heading">
+        <div className="panel">
+          <div className="mb-8 max-w-2xl space-y-2">
             <h2 id="corridor-heading" className="h-section">
               Top growth corridors
             </h2>
-            <p className="text-base text-muted">Average prices, live listings and year-on-year growth at a glance.</p>
+            <p className="text-sm leading-relaxed text-muted sm:text-base">Average prices, live listings and year-on-year growth at a glance.</p>
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
@@ -765,7 +725,7 @@ export default function HomePage() {
               <Link
                 key={c.name}
                 href={c.href}
-                className="group relative flex h-80 flex-col justify-end overflow-hidden rounded-card p-6 text-white sm:h-96 sm:p-8"
+                className="group relative flex h-72 flex-col justify-end overflow-hidden rounded-2xl p-6 text-white sm:h-96 sm:p-8"
               >
                 <img
                   src={c.image}
@@ -778,7 +738,7 @@ export default function HomePage() {
                   <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-gold backdrop-blur">
                     {c.tag}
                   </span>
-                  <h3 className="font-serif text-2xl font-semibold sm:text-3xl">{c.name}</h3>
+                  <h3 className="text-2xl font-bold sm:text-3xl">{c.name}</h3>
                   <p className="text-sm text-white/75">{c.stats}</p>
                   <span className="inline-flex items-center gap-1.5 pt-1 text-sm font-medium text-white">
                     Explore homes
@@ -792,8 +752,8 @@ export default function HomePage() {
       </section>
 
       {/* 8. Private circle banner */}
-      <section className="pb-4" aria-labelledby="circle-heading">
-        <div className="container-site">
+      <section className="container-site mt-6" aria-labelledby="circle-heading">
+        <div>
           <div className="relative overflow-hidden rounded-card bg-ink px-6 py-14 text-center text-white sm:px-14 sm:py-20">
             <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-gold/10 blur-3xl" aria-hidden="true" />
             <div className="relative mx-auto max-w-2xl space-y-4">
@@ -801,7 +761,7 @@ export default function HomePage() {
                 <Lock className="h-4 w-4" />
                 Private investor circle
               </p>
-              <h2 id="circle-heading" className="font-serif text-3xl font-semibold sm:text-4xl">
+              <h2 id="circle-heading" className="text-3xl font-bold sm:text-4xl">
                 Hear about the best homes before anyone else
               </h2>
               <p className="text-base text-white/70">
@@ -850,7 +810,7 @@ export default function HomePage() {
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-ink/70 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
           <div className="w-full max-w-lg space-y-6 rounded-card bg-white p-6 shadow-lift sm:p-8">
             <div className="flex items-center justify-between">
-              <h3 id="ai-modal-title" className="font-serif text-2xl font-semibold text-ink">
+              <h3 id="ai-modal-title" className="text-2xl font-bold text-ink">
                 Your valuation report
               </h3>
               <button onClick={() => setShowAiModal(false)} aria-label="Close" className="rounded-full p-1.5 text-muted hover:bg-canvas hover:text-ink">
