@@ -207,7 +207,8 @@ export const checks = [
       const r = await page.evaluate(async () => {
         for (const where of ['header', 'footer']) {
           const m = document.querySelector(`${where} [data-testid="brand-mark"]`);
-          if (!m || m.tagName.toLowerCase() !== 'svg') return `no svg brand mark in ${where}`;
+          if (!m || m.tagName.toLowerCase() !== 'svg') return `no vector brand mark in ${where}`;
+          if (m.closest('[class*="bg-white"]') || getComputedStyle(m).backgroundColor !== 'rgba(0, 0, 0, 0)') return `${where} mark sits on a tile instead of the page`;
           const b = m.getBoundingClientRect();
           if (b.width < 28 || b.width > 48) return `${where} mark is ${Math.round(b.width)}px wide`;
         }

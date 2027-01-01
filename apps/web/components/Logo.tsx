@@ -1,26 +1,16 @@
-/** EstateFlow brand mark: three rising towers with a growth line on a gold tile. */
-export function LogoMark({ size = 36, className = '' }: { size?: number; className?: string }) {
+/**
+ * Brand mark: the doorway from public/logo.png redrawn as a vector in the site palette.
+ * The wing uses currentColor (cream on dark backgrounds); frame and slats use the gold variable.
+ */
+export function LogoMark({ size = 36, className = 'text-gold-tint' }: { size?: number; className?: string }) {
   return (
-    <svg
-      data-testid="brand-mark"
-      width={size}
-      height={size}
-      viewBox="0 0 48 48"
-      aria-hidden="true"
-      className={`shrink-0 ${className}`}
-    >
-      <rect width="48" height="48" rx="12" className="fill-gold" />
-      <rect x="11" y="26" width="7" height="12" rx="1.5" className="fill-ink" />
-      <rect x="20.5" y="19" width="7" height="19" rx="1.5" className="fill-ink" />
-      <path d="M30 38V14.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5V38z" className="fill-ink" />
-      <path
-        d="M10 20 L22 11 L28 14 L37 8"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg data-testid="brand-mark" width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" className={`shrink-0 ${className}`}>
+      <path d="M20.6 3.1 L1.4 15.3 H11 V45.3 H20.6 Z" fill="currentColor"/>
+      <path d="M1.4 15.3 H11 V21.3 Z" className="fill-gold"/>
+      <path fillRule="evenodd" d="M21.1 8.9 H46.6 V45.5 H21.1 Z M21.1 13.2 H42.5 V42.2 H21.1 Z" className="fill-gold"/>
+      <path d="M22.2 15.6 h1 V42.2 h-1 Z M24 16.9 h1 V42.2 h-1 Z M25.8 18.2 h1 V42.2 h-1 Z M27.6 19.5 h1 V42.2 h-1 Z" className="fill-gold" opacity=".85"/>
+      <path d="M37 42.2 V30.5 M37 35 l-3 -2.5 M37 33 l2.8 -2.2" fill="none" stroke="#9cb88a" strokeWidth="1" strokeLinecap="round"/>
+      <circle cx="37" cy="28.6" r="3" fill="#9cb88a"/><circle cx="33.6" cy="31.6" r="2.1" fill="#9cb88a"/><circle cx="40.2" cy="30.4" r="2.2" fill="#9cb88a"/>
     </svg>
   );
 }
