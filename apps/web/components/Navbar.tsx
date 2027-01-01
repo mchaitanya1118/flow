@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Button, Modal, Input, Badge } from '@estateflow/ui';
+import { Button, Modal, Input } from '@estateflow/ui';
 import {
   ChevronDown,
   PlusCircle,
@@ -50,6 +50,14 @@ export const Navbar: React.FC = () => {
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
 
   const [selectedCity, setSelectedCity] = useState('Hyderabad');
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     const savedCity = localStorage.getItem('estateflow_city');
@@ -198,297 +206,303 @@ export const Navbar: React.FC = () => {
     },
   ];
 
-  const allSecondaryLinks = megaMenuColumns.flatMap((col) => col.links);
-  const allNavLinks = [...primaryNavLinks, ...allSecondaryLinks];
+  const cities = [
+    { name: 'Hyderabad', state: 'Telangana' },
+    { name: 'Bengaluru', state: 'Karnataka' },
+  ];
+
+  const userLinks = [
+    { href: '/dashboard', label: 'My dashboard', icon: LayoutDashboard },
+    { href: '/bookings', label: 'My viewings', icon: Calendar },
+    { href: '/saved', label: 'Saved properties', icon: Heart },
+  ];
+
+  const openSignIn = () => {
+    setAuthMode('login');
+    setAuthError(null);
+    setIsAuthOpen(true);
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-[100] w-full border-b border-slate-200 bg-white/95 text-slate-900 backdrop-blur-xl shadow-sm" suppressHydrationWarning>
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          
-            {/* LOGO & MULTI CITY SELECTOR */}
-            <div className="flex items-center gap-3 sm:gap-4 shrink-0">
-              <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-black text-lg shadow-md shadow-emerald-600/20 group-hover:scale-105 transition-transform">
-                  EF
-                </div>
-                <div className="flex flex-col">
-                  <span className="text-lg font-black tracking-tight text-slate-900 leading-none">
-                    Estate<span className="text-emerald-600">Flow</span>
-                  </span>
-                  <span className="font-label-caps text-[9px] uppercase tracking-widest text-slate-400 font-extrabold mt-0.5">
-                    Private Client Exchange
-                  </span>
-                </div>
-              </Link>
+      <header
+        className={`sticky top-0 z-[100] w-full border-b transition-colors duration-300 ${
+          isScrolled ? 'border-line bg-white/85 backdrop-blur-xl' : 'border-transparent bg-white'
+        }`}
+        suppressHydrationWarning
+      >
+        <div className="container-site flex h-16 items-center justify-between gap-4">
+          {/* Logo & city */}
+          <div className="flex min-w-0 items-center gap-3">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="EstateFlow home">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink font-serif text-base font-semibold text-gold">
+                E
+              </span>
+              <span className="font-serif text-xl font-semibold tracking-tight text-ink">
+                Estate<span className="text-gold-deep">Flow</span>
+              </span>
+            </Link>
 
-              {/* MULTI CITY SELECTOR POPOVER */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800 text-xs font-bold transition-all shadow-xs hover:border-slate-300"
-                >
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>{selectedCity}</span>
-                  <ChevronDown className={`w-3.5 h-3.5 text-slate-400 transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`} />
-                </button>
-
-                {isCityDropdownOpen && (
-                  <div
-                    className="absolute left-0 mt-2 w-48 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-xl z-[110] text-slate-900 animate-in fade-in zoom-in-95 duration-100"
-                    onMouseLeave={() => setIsCityDropdownOpen(false)}
-                  >
-                    <div className="px-2.5 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 border-b border-slate-100 mb-1">
-                      Select City Market
-                    </div>
-                    {[
-                      { name: 'Hyderabad', state: 'Telangana' },
-                      { name: 'Bengaluru', state: 'Karnataka' },
-                    ].map((city) => (
-                      <button
-                        key={city.name}
-                        type="button"
-                        onClick={() => {
-                          handleCityChange(city.name);
-                          setIsCityDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all text-left ${
-                          selectedCity === city.name
-                            ? 'bg-emerald-50 text-emerald-900 font-extrabold'
-                            : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900'
-                        }`}
-                      >
-                        <div className="flex flex-col">
-                          <span>📍 {city.name}</span>
-                          <span className="text-[9px] font-medium text-slate-400">{city.state}</span>
-                        </div>
-                        {selectedCity === city.name && (
-                          <Check className="w-4 h-4 text-emerald-600" />
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* DESKTOP NAV LINKS */}
-            <nav className="hidden items-center gap-1 md:flex">
-              {primaryNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-full px-3.5 py-1.5 text-xs font-bold text-slate-600 transition-all hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {link.label}
-                </Link>
-              ))}
-
-              {/* MEGA DROPDOWN MENU */}
-              <div className="relative">
-                <button
-                  type="button"
-                  onClick={() => setIsMoreDropdownOpen(!isMoreDropdownOpen)}
-                  className={`inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all ${
-                    isMoreDropdownOpen
-                      ? 'bg-slate-900 text-white font-extrabold shadow-sm'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                  }`}
-                >
-                  <span>Tools & Desks</span>
-                  <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isMoreDropdownOpen ? 'rotate-180 text-emerald-400' : 'text-slate-400'}`} />
-                </button>
-
-                {isMoreDropdownOpen && (
-                  <div
-                    className="absolute right-0 lg:right-auto lg:left-1/2 lg:-translate-x-1/2 mt-3 w-[760px] lg:w-[880px] rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl z-[100] text-slate-900 backdrop-blur-2xl ring-1 ring-slate-100"
-                    onMouseLeave={() => setIsMoreDropdownOpen(false)}
-                  >
-                    <div className="grid grid-cols-3 gap-6">
-                      {megaMenuColumns.map((col, idx) => {
-                        const IconComp = col.icon;
-                        return (
-                          <div key={idx} className="space-y-3">
-                            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-600 border-b border-slate-200 pb-2.5 flex items-center gap-2">
-                              <IconComp className="w-4 h-4 text-emerald-600" />
-                              <span>{col.title}</span>
-                            </div>
-                            <div className="space-y-1">
-                              {col.links.map((link) => (
-                                <Link
-                                  key={link.href}
-                                  href={link.href}
-                                  onClick={() => setIsMoreDropdownOpen(false)}
-                                  className="block rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 transition-all hover:bg-slate-100 hover:text-slate-900 hover:translate-x-1 border border-transparent hover:border-slate-200"
-                                >
-                                  {link.label}
-                                </Link>
-                              ))}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </nav>
-
-          {/* RIGHT ACTION BUTTONS */}
-          <div className="hidden items-center gap-2.5 md:flex">
-            <Link href="/post-property">
+            <div className="relative hidden sm:block">
               <button
                 type="button"
-                className="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs px-3.5 py-1.5 rounded-full shadow-xs hover:shadow-md transition-all flex items-center gap-1.5 active:scale-95 border border-amber-400/60"
+                onClick={() => setIsCityDropdownOpen(!isCityDropdownOpen)}
+                aria-expanded={isCityDropdownOpen}
+                className="flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink transition-colors hover:border-ink/30"
               >
-                <PlusCircle className="w-3.5 h-3.5 text-slate-950 stroke-[2.5]" />
-                <span>Post Property</span>
-                <span className="text-[9px] bg-slate-950 text-amber-300 font-extrabold px-1.5 py-0.5 rounded-full uppercase tracking-wider">Free</span>
+                <MapPin className="h-3.5 w-3.5 text-gold-deep" />
+                <span>{selectedCity}</span>
+                <ChevronDown className={`h-3.5 w-3.5 text-muted transition-transform ${isCityDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
+
+              {isCityDropdownOpen && (
+                <div
+                  className="absolute left-0 z-[110] mt-2 w-52 rounded-2xl border border-line bg-white p-1.5 shadow-lift"
+                  onMouseLeave={() => setIsCityDropdownOpen(false)}
+                >
+                  {cities.map((city) => (
+                    <button
+                      key={city.name}
+                      type="button"
+                      onClick={() => {
+                        handleCityChange(city.name);
+                        setIsCityDropdownOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                        selectedCity === city.name ? 'bg-gold-tint text-ink' : 'text-ink/80 hover:bg-canvas'
+                      }`}
+                    >
+                      <span className="flex flex-col">
+                        <span className="font-medium">{city.name}</span>
+                        <span className="text-xs text-muted">{city.state}</span>
+                      </span>
+                      {selectedCity === city.name && <Check className="h-4 w-4 text-gold-deep" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop links */}
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+            {primaryNavLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-full px-3.5 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-canvas hover:text-ink"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setIsMoreDropdownOpen(!isMoreDropdownOpen)}
+                aria-expanded={isMoreDropdownOpen}
+                className={`inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-sm font-medium transition-colors ${
+                  isMoreDropdownOpen ? 'bg-ink text-white' : 'text-ink/75 hover:bg-canvas hover:text-ink'
+                }`}
+              >
+                Tools
+                <ChevronDown className={`h-3.5 w-3.5 transition-transform ${isMoreDropdownOpen ? 'rotate-180 text-gold' : ''}`} />
+              </button>
+
+              {isMoreDropdownOpen && (
+                <div
+                  className="absolute left-1/2 z-[100] mt-3 w-[860px] -translate-x-1/2 rounded-3xl border border-line bg-white p-7 shadow-lift"
+                  onMouseLeave={() => setIsMoreDropdownOpen(false)}
+                >
+                  <div className="grid grid-cols-3 gap-8">
+                    {megaMenuColumns.map((col) => {
+                      const IconComp = col.icon;
+                      return (
+                        <div key={col.title}>
+                          <div className="mb-3 flex items-center gap-2 border-b border-line pb-3 text-sm font-semibold text-ink">
+                            <IconComp className="h-4 w-4 text-gold-deep" />
+                            {col.title}
+                          </div>
+                          <div className="space-y-0.5">
+                            {col.links.map((link) => (
+                              <Link
+                                key={link.href}
+                                href={link.href}
+                                onClick={() => setIsMoreDropdownOpen(false)}
+                                className="block rounded-lg px-2.5 py-1.5 text-sm text-ink/70 transition-colors hover:bg-canvas hover:text-ink"
+                              >
+                                {link.label}
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-2 lg:flex">
+            <Link href="/post-property" className="btn-secondary !py-2">
+              <PlusCircle className="h-4 w-4" />
+              Post property
             </Link>
 
             {currentUser ? (
-              /* LOGGED IN USER DROPDOWN */
               <div className="relative">
                 <button
                   type="button"
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                  className="flex items-center gap-2 rounded-full bg-slate-100 px-3.5 py-1.5 text-xs font-bold text-slate-900 hover:bg-slate-200 border border-slate-200 transition-all shadow-xs"
+                  aria-expanded={isUserDropdownOpen}
+                  className="flex items-center gap-2 rounded-full border border-line py-1.5 pl-1.5 pr-3.5 text-sm font-medium text-ink transition-colors hover:border-ink/30"
                 >
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-black text-white">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-semibold text-gold">
                     {currentUser.fullName ? currentUser.fullName.charAt(0).toUpperCase() : 'U'}
-                  </div>
-                  <span className="max-w-[100px] truncate font-extrabold">{currentUser.fullName || currentUser.email}</span>
-                  <Badge variant="emerald" className="text-[9px] px-1.5 py-0 font-extrabold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">
-                    {currentUser.role}
-                  </Badge>
+                  </span>
+                  <span className="max-w-[110px] truncate">{currentUser.fullName || currentUser.email}</span>
                 </button>
 
                 {isUserDropdownOpen && (
                   <div
-                    className="absolute right-0 mt-2 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl z-[100] text-slate-900"
+                    className="absolute right-0 z-[100] mt-2 w-60 rounded-2xl border border-line bg-white p-2 shadow-lift"
                     onMouseLeave={() => setIsUserDropdownOpen(false)}
                   >
-                    <div className="p-2 border-b border-slate-200 text-xs">
-                      <p className="font-black text-slate-900 truncate">{currentUser.fullName}</p>
-                      <p className="text-[10px] text-slate-500 truncate">{currentUser.email}</p>
+                    <div className="border-b border-line px-3 py-2">
+                      <p className="truncate text-sm font-semibold text-ink">{currentUser.fullName}</p>
+                      <p className="truncate text-xs text-muted">{currentUser.email}</p>
+                      <p className="mt-1 text-xs capitalize text-gold-deep">{currentUser.role.toLowerCase()}</p>
                     </div>
-
-                    <div className="py-1 space-y-0.5 text-xs font-semibold">
-                      <Link
-                        href="/dashboard"
-                        onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        <LayoutDashboard className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>My Dashboard</span>
-                      </Link>
-                      <Link
-                        href="/bookings"
-                        onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        <Calendar className="w-3.5 h-3.5 text-teal-600" />
-                        <span>My Viewings</span>
-                      </Link>
-                      <Link
-                        href="/saved"
-                        onClick={() => setIsUserDropdownOpen(false)}
-                        className="flex items-center gap-2 rounded-lg px-3 py-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                      >
-                        <Heart className="w-3.5 h-3.5 text-rose-500" />
-                        <span>Saved Properties</span>
-                      </Link>
+                    <div className="space-y-0.5 py-1 text-sm">
+                      {userLinks.map(({ href, label, icon: Icon }) => (
+                        <Link
+                          key={href}
+                          href={href}
+                          onClick={() => setIsUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 rounded-lg px-3 py-2 text-ink/80 hover:bg-canvas hover:text-ink"
+                        >
+                          <Icon className="h-4 w-4 text-muted" />
+                          {label}
+                        </Link>
+                      ))}
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="w-full flex items-center gap-2 rounded-lg px-3 py-2 text-rose-600 hover:bg-rose-50 text-left"
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-rose-600 hover:bg-rose-50"
                       >
-                        <LogOut className="w-3.5 h-3.5" />
-                        <span>Sign Out</span>
+                        <LogOut className="h-4 w-4" />
+                        Sign out
                       </button>
                     </div>
                   </div>
                 )}
               </div>
             ) : (
-              /* SIGN IN BUTTON */
-              <button
-                type="button"
-                className="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow-xs hover:shadow-md rounded-full px-4 py-1.5 flex items-center gap-1.5 transition-all active:scale-95"
-                onClick={() => {
-                  setAuthMode('login');
-                  setAuthError(null);
-                  setIsAuthOpen(true);
-                }}
-              >
-                <User className="w-3.5 h-3.5 text-white" />
-                <span>Sign In</span>
+              <button type="button" className="btn-primary !py-2" onClick={openSignIn}>
+                <User className="h-4 w-4" />
+                Sign in
               </button>
             )}
           </div>
 
-          {/* MOBILE HAMBURGER BUTTON */}
+          {/* Mobile toggle */}
           <button
             type="button"
+            data-testid="nav-menu-toggle"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="rounded-xl p-2 text-slate-700 hover:bg-slate-100 border border-slate-200 md:hidden"
+            aria-expanded={isMobileMenuOpen}
+            aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line text-ink lg:hidden"
           >
-            {isMobileMenuOpen ? <X className="w-6 h-6 text-slate-900" /> : <Menu className="w-6 h-6 text-slate-900" />}
+            {isMobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
 
-        {/* MOBILE DRAWER */}
+        {/* Mobile panel */}
         {isMobileMenuOpen && (
-          <div className="border-t border-slate-200 bg-white p-4 md:hidden space-y-4 max-h-[80vh] overflow-y-auto z-[100] text-slate-900">
-            <div className="space-y-1">
-              <div className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider px-2 mb-1">Navigation Menu</div>
-              {allNavLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
+          <div
+            data-testid="nav-menu-panel"
+            className="max-h-[calc(100svh-4rem)] overflow-y-auto border-t border-line bg-white lg:hidden"
+          >
+            <div className="container-site space-y-6 py-5">
+              <div className="flex gap-2 sm:hidden">
+                {cities.map((city) => (
+                  <button
+                    key={city.name}
+                    type="button"
+                    onClick={() => handleCityChange(city.name)}
+                    className={`flex-1 rounded-full border px-3 py-2 text-sm font-medium ${
+                      selectedCity === city.name ? 'border-ink bg-ink text-white' : 'border-line text-ink'
+                    }`}
+                  >
+                    {city.name}
+                  </button>
+                ))}
+              </div>
 
-            <div className="pt-3 border-t border-slate-200 space-y-2">
-              <Link href="/post-property" onClick={() => setIsMobileMenuOpen(false)}>
-                <Button variant="outline" size="sm" className="w-full text-xs font-bold border-slate-200 bg-slate-100 text-slate-900">
-                  + Post Property (Free)
-                </Button>
-              </Link>
-              {currentUser ? (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full bg-rose-600 text-white font-black text-xs"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleLogout();
-                  }}
-                >
-                  Sign Out ({currentUser.fullName || currentUser.email})
-                </Button>
-              ) : (
-                <Button
-                  variant="primary"
-                  size="sm"
-                  className="w-full bg-emerald-600 text-white font-black text-xs shadow-md"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    setAuthMode('login');
-                    setAuthError(null);
-                    setIsAuthOpen(true);
-                  }}
-                >
-                  Sign In / Register
-                </Button>
-              )}
+              <div className="grid grid-cols-2 gap-1">
+                {primaryNavLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="rounded-xl px-3 py-2.5 text-base font-medium text-ink hover:bg-canvas"
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+
+              {megaMenuColumns.map((col) => (
+                <div key={col.title}>
+                  <p className="mb-2 px-3 text-sm font-semibold text-gold-deep">{col.title}</p>
+                  <div className="space-y-0.5">
+                    {col.links.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        className="block rounded-lg px-3 py-2 text-sm text-ink/75 hover:bg-canvas hover:text-ink"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <div className="grid gap-2 border-t border-line pt-5">
+                <Link href="/post-property" onClick={() => setIsMobileMenuOpen(false)} className="btn-secondary w-full">
+                  <PlusCircle className="h-4 w-4" />
+                  Post property — free
+                </Link>
+                {currentUser ? (
+                  <button
+                    type="button"
+                    className="btn-secondary w-full !text-rose-600"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      handleLogout();
+                    }}
+                  >
+                    <LogOut className="h-4 w-4" />
+                    Sign out ({currentUser.fullName || currentUser.email})
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn-primary w-full"
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      openSignIn();
+                    }}
+                  >
+                    Sign in or register
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         )}
@@ -498,12 +512,12 @@ export const Navbar: React.FC = () => {
       <Modal
         isOpen={isAuthOpen}
         onClose={() => setIsAuthOpen(false)}
-        title={authMode === 'login' ? 'Sign In to EstateFlow' : 'Create an EstateFlow Account'}
+        title={authMode === 'login' ? 'Welcome back' : 'Create your account'}
       >
         <form onSubmit={handleAuthSubmit} className="space-y-4 text-xs">
           {authError && (
-            <div className="p-3 rounded-xl bg-rose-950 border border-rose-800 text-rose-300 text-xs font-bold">
-              ⚠️ {authError}
+            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
+              {authError}
             </div>
           )}
 
@@ -517,11 +531,11 @@ export const Navbar: React.FC = () => {
                 required
               />
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Account Role</label>
+                <label className="mb-1 block text-sm font-medium text-ink">I am a</label>
                 <select
                   value={role}
                   onChange={(e: any) => setRole(e.target.value)}
-                  className="w-full p-2.5 rounded-lg border border-slate-300 text-xs font-bold bg-white"
+                  className="w-full rounded-lg border border-line bg-white p-2.5 text-sm"
                 >
                   <option value="USER">Property Seeker / Buyer</option>
                   <option value="OWNER">Property Owner</option>
@@ -552,14 +566,14 @@ export const Navbar: React.FC = () => {
           <Button
             type="submit"
             variant="primary"
-            className="w-full font-black py-3 bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg"
+            className="btn-primary w-full"
             disabled={isLoading}
           >
             {isLoading
               ? 'Processing...'
               : authMode === 'login'
-              ? 'Sign In to Marketplace'
-              : 'Register Account'}
+              ? 'Sign in'
+              : 'Create account'}
           </Button>
 
           <div className="text-center pt-2">
@@ -569,11 +583,11 @@ export const Navbar: React.FC = () => {
                 setAuthMode(authMode === 'login' ? 'register' : 'login');
                 setAuthError(null);
               }}
-              className="text-xs text-emerald-600 font-bold hover:underline"
+              className="text-sm font-medium text-brand hover:underline"
             >
               {authMode === 'login'
-                ? "Don't have an account? Register Now"
-                : 'Already have an account? Sign In'}
+                ? "New to EstateFlow? Create an account"
+                : 'Already have an account? Sign in'}
             </button>
           </div>
         </form>

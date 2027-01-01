@@ -23,30 +23,39 @@ export const checks = [
   },
   {
     name: 'body-scroll',
-    widths: [360],
+    widths: [360, 390, 768],
     path: '/',
     run: async (page) => {
+      // Any visible text or control that extends past the viewport edge, even if a parent
+      // clips it with overflow:hidden (that is still cut-off content for the user).
+      // Skips intentionally scrollable rows (overflow-x auto/scroll), marquees, fixed and aria-hidden elements.
       const r = await page.evaluate(() => {
-        // Measure real content width, ignoring any overflow clipping safety net.
-        let max = 0;
-        for (const el of document.body.querySelectorAll('*')) {
-          const s = getComputedStyle(el);
-          if (s.position === 'fixed' || s.display === 'none') continue;
-          // Skip descendants of intentionally horizontally-scrollable/clipped containers.
-          let p = el.parentElement;
-          let clipped = false;
-          while (p && p !== document.body) {
+        const iw = window.innerWidth;
+        const bad = [];
+        const isSkipped = (el) => {
+          for (let p = el; p && p !== document.body; p = p.parentElement) {
             const ps = getComputedStyle(p);
-            if (['auto', 'scroll', 'hidden', 'clip'].includes(ps.overflowX)) { clipped = true; break; }
-            p = p.parentElement;
+            if (['auto', 'scroll'].includes(ps.overflowX)) return true;
+            if (ps.position === 'fixed') return true;
+            if (p.getAttribute('aria-hidden') === 'true') return true;
+            if (p.classList.contains('animate-marquee')) return true;
+            if (ps.display === 'none' || ps.visibility === 'hidden') return true;
           }
-          if (clipped) continue;
+          return false;
+        };
+        for (const el of document.body.querySelectorAll('*')) {
+          const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+          const isControl = ['BUTTON', 'INPUT', 'SELECT', 'A'].includes(el.tagName);
+          if (!hasText && !isControl) continue;
           const rect = el.getBoundingClientRect();
-          if (rect.width > 0 && rect.right > max) max = rect.right;
+          if (rect.width === 0 || rect.height === 0) continue;
+          if (rect.right <= iw + 1 && rect.left >= -1) continue;
+          if (isSkipped(el)) continue;
+          bad.push(`${el.tagName.toLowerCase()} "${(el.textContent || '').trim().slice(0, 30)}" [${Math.round(rect.left)},${Math.round(rect.right)}]`);
         }
-        return { max: Math.round(max), iw: window.innerWidth };
+        return bad;
       });
-      return r.max <= r.iw + 1 ? null : `content extends to ${r.max}px > ${r.iw}px`;
+      return r.length ? `${r.length} element(s) past viewport, e.g. ${r.slice(0, 3).join('; ')}` : null;
     },
   },
   {
@@ -68,6 +77,30 @@ export const checks = [
     },
   },
   {
+    name: 'nav-menu',
+    widths: [390],
+    path: '/',
+    run: async (page) => {
+      const toggle = await page.$('[data-testid="nav-menu-toggle"]');
+      if (!toggle) return 'missing [data-testid="nav-menu-toggle"]';
+      const panelVisible = () =>
+        page.evaluate(() => {
+          const el = document.querySelector('[data-testid="nav-menu-panel"]');
+          return !!el && el.getBoundingClientRect().height > 0;
+        });
+      if (await panelVisible()) return 'menu panel visible before toggle';
+      await toggle.click();
+      await new Promise((r) => setTimeout(r, 300));
+      if (!(await panelVisible())) return 'menu panel did not open';
+      const links = await page.$$eval('[data-testid="nav-menu-panel"] a[href]', (a) => a.length);
+      if (links < 10) return `menu panel has only ${links} links`;
+      await toggle.click();
+      await new Promise((r) => setTimeout(r, 300));
+      if (await panelVisible()) return 'menu panel did not close';
+      return null;
+    },
+  },
+  {
     name: 'smoke',
     widths: [1440],
     path: '/about',
@@ -85,7 +118,9 @@ async function main() {
   const browser = await puppeteer.launch({ executablePath: CHROME, headless: true });
   const failures = [];
   try {
+    const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
     for (const check of checks) {
+      if (only && !only.includes(check.name)) continue;
       for (const width of check.widths) {
         const page = await browser.newPage();
         const errors = [];
