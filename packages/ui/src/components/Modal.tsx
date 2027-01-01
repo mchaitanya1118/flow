@@ -12,15 +12,17 @@ export interface ModalProps {
 
 export function Modal({ isOpen, onClose, title, children, footer }: ModalProps): React.ReactElement | null {
   useEffect(() => {
+    // Only touch page scrolling while open, and restore the previous value: a closed
+    // Modal must not undo another popup's scroll lock when its parent re-renders.
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [isOpen, onClose]);

@@ -10,7 +10,7 @@ import { OrganizationJsonLd, WebsiteJsonLd } from '../components/JsonLd';
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800'],
+  // Variable font: one file covers every weight used (400–800).
   variable: '--font-plus-jakarta',
 });
 
@@ -20,6 +20,8 @@ const playfairDisplay = Playfair_Display({
   weight: ['600', '700'],
   style: ['normal', 'italic'],
   variable: '--font-playfair',
+  // Only a few inner pages use the serif; don't preload it on every page.
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -90,7 +92,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#006948',
+  themeColor: '#111111',
   width: 'device-width',
   initialScale: 1,
 };
@@ -98,15 +100,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`light ${plusJakartaSans.variable} ${playfairDisplay.variable}`} suppressHydrationWarning>
-      <head>
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className={`${plusJakartaSans.className} bg-surface font-body-md text-on-surface antialiased flex min-h-screen flex-col selection:bg-primary-fixed selection:text-on-primary-fixed`} suppressHydrationWarning>
+      <body className={`${plusJakartaSans.className} bg-canvas font-sans text-ink antialiased flex min-h-screen flex-col selection:bg-gold selection:text-ink`} suppressHydrationWarning>
         <OrganizationJsonLd />
         <WebsiteJsonLd />
         <Navbar />

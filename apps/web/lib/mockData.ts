@@ -1,6 +1,6 @@
 import { PropertySummary } from '@estateflow/types';
 
-export const DEMO_PROPERTIES: PropertySummary[] = [
+const BASE_PROPERTIES: PropertySummary[] = [
   // HYDERABAD PROPERTIES
   {
     id: 'prop-101',
@@ -397,6 +397,83 @@ export const DEMO_PROPERTIES: PropertySummary[] = [
     },
   },
 ];
+
+// Extra demo homes for the Buy page: [locality, type, BHK, baths, sq ft, price (₹), photo, agent index, days ago]
+const PHOTOS = [
+  'photo-1545324418-cc1a3fa10c00', 'photo-1600596542815-ffad4c1539a9', 'photo-1613977257363-707ba9348227',
+  'photo-1502672260266-1c1ef2d93688', 'photo-1522708323590-d24dbb6b0267', 'photo-1567496898669-ee935f5f647a',
+  'photo-1600566753376-12c8ab7fb75b', 'photo-1600585154340-be6161a56a0c', 'photo-1600607687939-ce8a6c25118c',
+];
+type Row = [string, PropertySummary['propertyType'], number, number, number, number, number, number, number];
+const CITY_ROWS: Record<'Hyderabad' | 'Bengaluru', { state: string; lat: number; lng: number; pin: string; agents: number[]; rows: Row[] }> = {
+  Hyderabad: {
+    state: 'Telangana', lat: 17.44, lng: 78.38, pin: '5000', agents: [0, 2, 4],
+    rows: [
+      ['Kokapet', 'APARTMENT', 3, 3, 2150, 21500000, 7, 0, 3],
+      ['Miyapur', 'APARTMENT', 2, 2, 1180, 7800000, 3, 1, 6],
+      ['Kukatpally', 'APARTMENT', 2, 2, 1250, 9200000, 4, 2, 9],
+      ['Tellapur', 'VILLA', 4, 4, 3200, 28500000, 2, 0, 12],
+      ['Narsingi', 'APARTMENT', 3, 3, 1720, 13800000, 6, 1, 2],
+      ['Manikonda', 'APARTMENT', 2, 2, 1090, 6900000, 5, 2, 15],
+      ['Financial District', 'PENTHOUSE', 4, 5, 4100, 52000000, 8, 0, 20],
+      ['Madhapur', 'APARTMENT', 3, 3, 1950, 18900000, 0, 1, 1],
+      ['Bachupally', 'HOUSE', 3, 3, 2400, 11500000, 1, 2, 25],
+      ['Gachibowli', 'APARTMENT', 1, 1, 720, 5200000, 3, 0, 4],
+    ],
+  },
+  Bengaluru: {
+    state: 'Karnataka', lat: 12.97, lng: 77.64, pin: '5600', agents: [6, 8, 10],
+    rows: [
+      ['Whitefield', 'APARTMENT', 3, 3, 1680, 14900000, 6, 0, 2],
+      ['Sarjapur Road', 'APARTMENT', 2, 2, 1210, 9800000, 4, 1, 5],
+      ['Electronic City', 'APARTMENT', 2, 2, 1080, 6400000, 3, 2, 8],
+      ['Hebbal', 'APARTMENT', 3, 3, 1890, 21000000, 7, 0, 11],
+      ['Koramangala', 'APARTMENT', 3, 3, 1750, 32000000, 0, 1, 3],
+      ['HSR Layout', 'HOUSE', 4, 4, 2800, 38500000, 1, 2, 14],
+      ['Yelahanka', 'VILLA', 4, 4, 3100, 24500000, 2, 0, 18],
+      ['Bannerghatta Road', 'APARTMENT', 2, 2, 1150, 8900000, 5, 1, 6],
+      ['Devanahalli', 'VILLA', 3, 3, 2400, 15500000, 8, 2, 22],
+      ['Indiranagar', 'APARTMENT', 1, 1, 750, 9500000, 4, 0, 1],
+    ],
+  },
+};
+const TYPE_WORD: Record<string, string> = { APARTMENT: 'Apartment', VILLA: 'Villa', PENTHOUSE: 'Penthouse', HOUSE: 'Independent House' };
+const EXTRA_SALE: PropertySummary[] = (Object.keys(CITY_ROWS) as Array<keyof typeof CITY_ROWS>).flatMap((city) => {
+  const c = CITY_ROWS[city];
+  return c.rows.map(([locality, propertyType, bedrooms, bathrooms, areaSqFt, price, photo, agentIdx, daysAgo], i) => {
+    const slugLocality = locality.toLowerCase().replace(/\s+/g, '-');
+    const word = TYPE_WORD[propertyType] || 'Home';
+    return {
+      id: `sale-${city.slice(0, 3).toLowerCase()}-${i + 1}`,
+      title: `${bedrooms} BHK ${word} in ${locality}`,
+      slug: `${bedrooms}-bhk-${word.toLowerCase().replace(/\s+/g, '-')}-${slugLocality}-${city.toLowerCase()}-${i + 1}`,
+      transactionType: 'BUY',
+      propertyType,
+      price,
+      currency: 'INR',
+      bedrooms,
+      bathrooms,
+      areaSqFt,
+      location: {
+        latitude: c.lat + (i - 5) * 0.012,
+        longitude: c.lng + ((i * 7) % 10 - 5) * 0.012,
+        locality,
+        city,
+        state: c.state,
+        country: 'India',
+        postalCode: `${c.pin}${String(10 + i * 7).padStart(2, '0')}`,
+      },
+      mainImage: `https://images.unsplash.com/${PHOTOS[photo]}?auto=format&fit=crop&w=1000&q=80`,
+      verified: i % 4 !== 3,
+      qualityScore: 70 + ((i * 13) % 25),
+      status: 'PUBLISHED',
+      updatedAt: new Date(Date.UTC(2026, 11, 31) - daysAgo * 86_400_000).toISOString(),
+      agent: BASE_PROPERTIES[c.agents[agentIdx] % BASE_PROPERTIES.length].agent,
+    } satisfies PropertySummary;
+  });
+});
+
+export const DEMO_PROPERTIES: PropertySummary[] = [...BASE_PROPERTIES, ...EXTRA_SALE];
 
 export const DEMO_PROJECTS = [
   // HYDERABAD PROJECTS

@@ -9,7 +9,8 @@ let cmsConfig = {
   officeAddress: 'HITEC City, Knowledge City, Hyderabad, 500081',
 
   // 2. Hero Section Media & Typography
-  heroVideoUrl: '/herovideo.mp4',
+  heroVideoUrl: '/video/hero-hyderabad.mp4',
+  heroVideoUrlBengaluru: '/video/hero-bengaluru.mp4',
   vignetteOpacity: '65',
   heroBadgeText: "INDIA'S PREMIER SOVEREIGN REAL ESTATE MARKETPLACE",
   heroHeadingLine1: 'Architectural Mastery',

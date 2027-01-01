@@ -3,8 +3,65 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* EstateFlow palette: white, greys and black (space-separated RGB for Tailwind alpha support).
+       Token names are historic: "gold" is now the light-grey accent used on black. */
+    --c-ink: 17 17 17; /* #111111 black */
+    --c-ink-soft: 38 38 38; /* #262626 */
+    --c-gold: 212 212 212; /* #d4d4d4 light grey accent */
+    --c-gold-deep: 82 82 82; /* #525252 dark grey, for accent text on white */
+    --c-gold-tint: 240 240 240; /* #f0f0f0 */
+    --c-canvas: 245 245 245; /* #f5f5f5 */
+    --c-line: 229 229 229; /* #e5e5e5 */
+    --c-muted: 107 107 107; /* #6b6b6b */
+    /* Real gold: only for the logo, the hero heading's second line and the main action buttons (.btn-gold). */
+    --c-accent: 217 178 110; /* #d9b26e */
+    --c-accent-deep: 196 154 82; /* #c49a52 */
+  }
+  html,
   body {
-    @apply bg-slate-50 text-slate-900 antialiased font-sans selection:bg-emerald-600 selection:text-white;
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-canvas text-ink antialiased font-sans selection:bg-gold selection:text-ink;
+  }
+}
+
+/* EstateFlow design system (2027 refresh) */
+@layer components {
+  .container-site {
+    @apply mx-auto w-full px-5 sm:px-8 lg:px-12 2xl:px-16;
+  }
+  .eyebrow {
+    @apply text-sm font-medium text-gold-deep;
+  }
+  .h-display {
+    @apply font-sans font-extrabold leading-[1.08] tracking-tight;
+    font-size: clamp(2.25rem, 5vw, 4rem);
+  }
+  .h-section {
+    @apply font-sans text-2xl font-bold leading-tight tracking-tight text-ink sm:text-[1.75rem];
+  }
+  .panel {
+    @apply rounded-card bg-white p-5 sm:p-8;
+  }
+  .chip {
+    @apply shrink-0 rounded-lg border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition-colors hover:border-ink/40;
+  }
+  .chip-active {
+    @apply border-ink bg-ink text-white hover:border-ink;
+  }
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-sm font-bold text-ink transition-colors hover:bg-accent-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink/15 bg-white px-5 py-3 text-sm font-semibold text-ink transition-colors hover:border-ink/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink;
+  }
+  .card {
+    @apply rounded-card border border-line bg-white shadow-card;
   }
 }
 
@@ -31,8 +88,8 @@
 
 .glass-card-hover-light:hover {
   transform: translateY(-4px) scale(1.01);
-  border-color: rgba(16, 185, 129, 0.4);
-  box-shadow: 0 20px 40px -10px rgba(16, 185, 129, 0.12), inset 0 0 20px rgba(16, 185, 129, 0.02);
+  border-color: rgba(17, 17, 17, 0.4);
+  box-shadow: 0 20px 40px -10px rgba(17, 17, 17, 0.12), inset 0 0 20px rgba(17, 17, 17, 0.02);
 }
 
 .text-gradient-emerald-dark {
@@ -88,3 +145,14 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #94a3b8;
 }
+
+/* Popup motion (Dialog.tsx); disabled via motion-reduce utilities */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes fadeOut { to { opacity: 0; } }
+@keyframes popOut { to { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes sheetDown { to { transform: translateY(100%); } }
+/* Popup scroll areas scroll without showing a scrollbar */
+.dialog-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.dialog-scroll::-webkit-scrollbar { display: none; }

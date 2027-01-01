@@ -6,7 +6,7 @@ export function OrganizationJsonLd() {
     '@type': 'RealEstateAgent',
     name: 'EstateFlow',
     url: 'https://estateflow.io',
-    logo: 'https://estateflow.io/logo.png',
+    logo: 'https://estateflow.io/brand/estateflow-logo.png',
     description: 'Enterprise Real Estate Marketplace for buying, renting, and investing in verified properties.',
     telephone: '+91-9000072227',
     email: 'support@estateflow.io',
