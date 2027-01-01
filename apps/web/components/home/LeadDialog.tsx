@@ -49,7 +49,7 @@ export function LeadDialog({
       className="text-white"
       closeClassName="bg-white/10 text-white hover:bg-white/20 md:bg-canvas md:text-ink md:hover:bg-line"
     >
-      <div className="grid min-h-0 overflow-y-auto overscroll-contain md:grid-cols-[0.95fr_1.05fr]">
+      <div className="dialog-scroll grid min-h-0 overflow-y-auto overscroll-contain md:grid-cols-[0.95fr_1.05fr]">
         <aside className="relative overflow-hidden bg-ink px-6 pb-6 pt-8 text-white md:p-8">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-gold/15 blur-2xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-10 h-56 w-56 rounded-full bg-brand/30 blur-3xl" />

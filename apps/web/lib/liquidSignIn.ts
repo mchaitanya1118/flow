@@ -237,7 +237,8 @@ function liquidSignInImpl(root, { mode = 'login', onChange } = {}) {
     const stacked = !matchMedia(WIDE).matches;
     const width = card.clientWidth;
     const progress = travel(time);
-    const tall = (m) => inner(m).getBoundingClientRect().height;
+    // Layout height (not getBoundingClientRect), so a CSS scale on the popup does not distort it.
+  const tall = (m) => inner(m).offsetHeight;
 
     // Tall enough for the form, also when it shows errors
     const height = Math.round(

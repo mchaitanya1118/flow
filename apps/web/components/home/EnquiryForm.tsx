@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useId, useState } from 'react';
+import React, { useContext, useId, useState } from 'react';
+import { DialogCloseContext } from './Dialog';
 import { Check, Loader2, Lock, Mail, Phone, User } from 'lucide-react';
 
 export interface EnquiryFormProps {
@@ -36,6 +37,7 @@ export function EnquiryForm({
   onDone,
 }: EnquiryFormProps) {
   const uid = useId();
+  const closeDialog = useContext(DialogCloseContext);
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState('');
   const [choice, setChoice] = useState(options?.values[0] ?? '');
@@ -85,7 +87,7 @@ export function EnquiryForm({
           </ol>
         </div>
         {onDone && (
-          <button type="button" onClick={onDone} className="btn-secondary mt-5 w-full">
+          <button type="button" onClick={() => (closeDialog ? closeDialog(onDone) : onDone())} className="btn-secondary mt-5 w-full">
             Done
           </button>
         )}

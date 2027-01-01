@@ -421,6 +421,52 @@ export const checks = [
     },
   },
   {
+    name: 'auth-fit',
+    widths: [1280],
+    path: '/',
+    run: async (page) => {
+      for (const [w, h] of [[1280, 720], [1366, 680], [1440, 900]]) {
+        await page.setViewport({ width: w, height: h });
+        await page.reload({ waitUntil: 'networkidle2' });
+        await page.evaluate(() => [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.innerText.trim().startsWith('Sign in')).click());
+        await page.waitForSelector('[role="dialog"] .la-card svg.la-liquid', { timeout: 4000 });
+        await new Promise((r) => setTimeout(r, 700));
+        const measure = () => page.evaluate(() => {
+          const d = document.querySelector('[role="dialog"]');
+          const scrollers = [...d.querySelectorAll('*')].filter((e) => e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+          const c = document.querySelector('.la-card').getBoundingClientRect();
+          return { scrollers: scrollers.length, top: c.top, bottom: c.bottom, h: Math.round(c.height), vh: innerHeight };
+        });
+        const a = await measure();
+        if (a.scrollers) return `${w}x${h}: popup has a scrollbar`;
+        if (a.top < 0 || a.bottom > a.vh) return `${w}x${h}: card does not fit the screen (${Math.round(a.top)}..${Math.round(a.bottom)} of ${a.vh})`;
+        await page.evaluate(() => document.querySelector('.la-form-login [data-liquid-show="register"]').click());
+        await new Promise((r) => setTimeout(r, 2200));
+        const b = await measure();
+        if (b.scrollers) return `${w}x${h}: sign-up has a scrollbar`;
+        if (Math.abs(b.h - a.h) > 1) return `${w}x${h}: card height jumps ${a.h} -> ${b.h} when switching`;
+      }
+      return null;
+    },
+  },
+  {
+    name: 'dialog-exit',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      await page.evaluate(() => [...document.querySelectorAll('[data-testid="service-item"]')][0].click());
+      await page.waitForSelector('[role="dialog"]');
+      await new Promise((r) => setTimeout(r, 400));
+      await page.keyboard.press('Escape');
+      await new Promise((r) => setTimeout(r, 60));
+      const closing = await page.evaluate(() => document.querySelector('[role="dialog"]')?.getAttribute('data-state'));
+      if (closing !== 'closing') return `popup did not animate out (state: ${closing})`;
+      const gone = await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 1000 }).catch(() => null);
+      if (!gone) return 'popup did not finish closing';
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',

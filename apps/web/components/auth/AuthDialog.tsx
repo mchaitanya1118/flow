@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Eye, Loader2 } from 'lucide-react';
-import { Dialog } from '../home/Dialog';
+import { Dialog, type DialogHandle } from '../home/Dialog';
 import { LogoMark } from '../Logo';
 import { liquidSignIn } from '../../lib/liquidSignIn';
 import './liquid-auth.css';
@@ -51,6 +51,8 @@ function Submit({ busy, label }: { busy: boolean; label: string }) {
 /** Sign-in / sign-up popup with the liquid transition between the two forms. */
 export function AuthDialog({ initialMode = 'login', onClose, onAuthed }: AuthDialogProps) {
   const root = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
+  const dialog = useRef<DialogHandle>(null);
   const [busy, setBusy] = useState<AuthMode | null>(null);
   const [error, setError] = useState<Partial<Record<AuthMode, string>>>({});
   const [role, setRole] = useState('USER');
@@ -60,6 +62,36 @@ export function AuthDialog({ initialMode = 'login', onClose, onAuthed }: AuthDia
     const api = liquidSignIn(root.current, { mode: initialMode, onChange: () => setError({}) });
     return () => api.destroy();
   }, [initialMode]);
+
+  // Desktop: scale the whole card down on short screens so it always fits, with no scrollbar
+  // (the same idea as the original page, which sized the card from the viewport height).
+  useLayoutEffect(() => {
+    const outer = frame.current;
+    const inner = root.current;
+    if (!outer || !inner) return;
+    const fit = () => {
+      const card = inner.querySelector<HTMLElement>('.la-card');
+      if (!card) return;
+      const wide = window.matchMedia('(min-width: 700px)').matches;
+      const width = wide ? Math.min(780, window.innerWidth - 48) : window.innerWidth;
+      inner.style.width = `${width}px`;
+      const height = inner.offsetHeight;
+      // The popup shell is capped at 94% of the screen height; stay inside that and a 20px margin.
+      const room = Math.min(window.innerHeight - 40, window.innerHeight * 0.94) - 2;
+      const scale = wide ? Math.min(1, room / height) : 1;
+      inner.style.transform = scale < 1 ? `scale(${scale})` : '';
+      outer.style.width = `${width * scale}px`;
+      outer.style.height = wide ? `${height * scale}px` : '';
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(inner);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
 
   const submit = (mode: AuthMode) => async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,7 +109,8 @@ export function AuthDialog({ initialMode = 'login', onClose, onAuthed }: AuthDia
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) throw new Error(json.error || json.message || 'Something went wrong. Please try again.');
-      onAuthed(json.user);
+      const user = json.user;
+      dialog.current ? dialog.current.close(() => onAuthed(user)) : onAuthed(user);
     } catch (err) {
       setError({ [mode]: err instanceof Error ? err.message : 'Something went wrong. Please try again.' });
     } finally {
@@ -94,14 +127,16 @@ export function AuthDialog({ initialMode = 'login', onClose, onAuthed }: AuthDia
 
   return (
     <Dialog
+      ref={dialog}
       labelledBy="auth-title"
       onClose={onClose}
-      size="sm:max-w-[780px]"
+      size="sm:w-auto sm:max-w-none"
       className="!bg-transparent !shadow-none"
       closeClassName="bg-white/80 text-ink hover:bg-white shadow-sm"
     >
-      <div className="min-h-0 overflow-y-auto overscroll-contain">
-        <div ref={root} className="liquid-auth">
+      <div className="dialog-scroll min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div ref={frame} className="relative">
+        <div ref={root} className="liquid-auth origin-top-left">
           <div className="la-card-shadow">
             <div className="la-card">
               <div className="la-form la-form-login">
@@ -231,6 +266,7 @@ export function AuthDialog({ initialMode = 'login', onClose, onAuthed }: AuthDia
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </Dialog>

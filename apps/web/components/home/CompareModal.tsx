@@ -27,7 +27,7 @@ export function CompareModal({ properties, onClose }: { properties: ListingPrope
 
   return (
     <Dialog labelledBy="compare-title" onClose={onClose} size={properties.length >= 3 ? 'sm:max-w-5xl' : 'sm:max-w-3xl'} testId="compare-modal">
-      <div className="min-h-0 overflow-auto overscroll-contain p-5 pt-7 sm:p-8">
+      <div className="dialog-scroll min-h-0 overflow-auto overscroll-contain p-5 pt-7 sm:p-8">
         <div className="mb-6 pr-12">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold-deep">Side by side</p>
           <h3 id="compare-title" className="text-xl font-extrabold text-ink sm:text-2xl">
