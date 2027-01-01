@@ -14,6 +14,7 @@ import { ListingCard } from '../components/home/ListingCard';
 import { HeroMedia } from '../components/home/HeroMedia';
 import { CompareModal } from '../components/home/CompareModal';
 import { EnquiryForm } from '../components/home/EnquiryForm';
+import { ServiceModal, type ServiceInfo } from '../components/home/ServiceModal';
 import { responsiveSrc } from '../lib/responsiveImage';
 import {
   TrendingUp,
@@ -93,6 +94,7 @@ export default function HomePage() {
 
   // Developer Contact Modal State
   const [selectedDeveloper, setSelectedDeveloper] = useState<any | null>(null);
+  const [activeService, setActiveService] = useState<ServiceInfo | null>(null);
 
   // VIP Newsletter State
   const [newsletterEmail, setNewsletterEmail] = useState('');
@@ -291,15 +293,55 @@ export default function HomePage() {
 
   const cityVideo = selectedCity === 'Bengaluru' ? cmsHeroVideoBengaluru : cmsHeroVideo;
 
-  const services = [
-    { href: '/home-loans', label: 'Home loans', icon: Landmark },
-    { href: '/interiors', label: 'Interiors', icon: Sofa },
-    { href: '/valuation', label: 'Valuation', icon: BarChart3 },
-    { href: '/stamp-duty', label: 'Stamp duty', icon: Receipt },
-    { href: '/rera-check', label: 'RERA check', icon: ShieldCheck },
-    { href: '/rent-agreement', label: 'Rent agreement', icon: FileSignature },
-    { href: '/title-clearance', label: 'Legal check', icon: Scale },
-    { href: '/nri-desk', label: 'NRI desk', icon: Globe },
+  const services: ServiceInfo[] = [
+    {
+      id: 'home_loans', label: 'Home loans', icon: Landmark, title: 'Home loans',
+      intro: 'Compare home loan offers from our partner banks and housing finance companies, and let our team handle the paperwork.',
+      points: ['Offers from multiple lenders, compared side by side', 'Free eligibility check before you apply', 'Balance transfer and top-up loans too'],
+      cta: 'Get loan offers',
+    },
+    {
+      id: 'interiors', label: 'Interiors', icon: Sofa, title: 'Home interiors',
+      intro: 'Modular kitchens, wardrobes and complete home interiors by vetted design partners.',
+      points: ['Free design consultation and 3D layout', 'Fixed quote and delivery timeline', 'Site supervision until handover'],
+      cta: 'Book a free consultation',
+    },
+    {
+      id: 'valuation', label: 'Valuation', icon: BarChart3, title: 'Property valuation',
+      intro: 'Know what your home is worth, based on recent registered sales and live listings nearby.',
+      points: ['Fair-value estimate for your exact locality', 'Rental yield and one-year outlook', 'Expert-reviewed report on request'],
+      cta: 'Request an expert valuation',
+    },
+    {
+      id: 'stamp_duty', label: 'Stamp duty', icon: Receipt, title: 'Stamp duty & registration',
+      intro: 'Find out the exact stamp duty and registration charges for your property, and get help registering it.',
+      points: ['Charges worked out for your property and state', 'Sub-registrar office slot booking', 'Document checklist and drafting help'],
+      cta: 'Get my charges',
+    },
+    {
+      id: 'rera_check', label: 'RERA check', icon: ShieldCheck, title: 'RERA check',
+      intro: "Before you book, we verify the project's registration with the state RERA authority.",
+      points: ['Registration, approvals and completion date checked', 'Past complaints and delays flagged', 'Plain-language report in 24 hours'],
+      cta: 'Check a project',
+    },
+    {
+      id: 'rent_agreement', label: 'Rent agreement', icon: FileSignature, title: 'Rent agreement',
+      intro: 'A legally drafted, e-stamped rent agreement without visiting an office.',
+      points: ['Drafted by legal experts, e-stamped', 'Sign online or get it delivered', 'Tenant police-verification help'],
+      cta: 'Create my agreement',
+    },
+    {
+      id: 'legal_check', label: 'Legal check', icon: Scale, title: 'Legal check (title clearance)',
+      intro: 'Make sure the property has a clean title before you pay a token amount.',
+      points: ['Title and ownership history searched', 'Encumbrance certificate and approvals checked', 'Lawyer-signed opinion report'],
+      cta: 'Start a legal check',
+    },
+    {
+      id: 'nri_desk', label: 'NRI desk', icon: Globe, title: 'NRI desk',
+      intro: 'Buy, sell or manage property in India from anywhere in the world.',
+      points: ['Virtual site visits and verified listings', 'Power of attorney and FEMA guidance', 'Property management and rent collection'],
+      cta: 'Talk to the NRI desk',
+    },
   ];
 
   const inventoryPills: { id: typeof inventoryTab; label: string }[] = [
@@ -437,13 +479,20 @@ export default function HomePage() {
       {/* Services */}
       <section className="container-site relative z-10 -mt-6 sm:-mt-8" aria-label="Services">
         <div className="panel grid grid-cols-4 gap-y-6 !py-6 sm:grid-cols-8">
-          {services.map(({ href, label, icon: Icon }) => (
-            <Link key={href} href={href} className="group flex flex-col items-center gap-2 text-center">
+          {services.map((svc) => (
+            <button
+              key={svc.id}
+              type="button"
+              data-testid="service-item"
+              onClick={() => setActiveService(svc)}
+              aria-haspopup="dialog"
+              className="group flex flex-col items-center gap-2 rounded-2xl text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            >
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gold-tint transition-colors group-hover:bg-gold sm:h-14 sm:w-14">
-                <Icon className="h-6 w-6 text-ink" />
+                <svc.icon className="h-6 w-6 text-ink" />
               </span>
-              <span className="text-xs font-medium leading-tight text-ink sm:text-sm">{label}</span>
-            </Link>
+              <span className="text-xs font-medium leading-tight text-ink sm:text-sm">{svc.label}</span>
+            </button>
           ))}
         </div>
       </section>
@@ -831,6 +880,25 @@ export default function HomePage() {
       )}
 
       {/* Developer contact modal */}
+      {activeService && (
+        <ServiceModal
+          service={activeService}
+          city={selectedCity}
+          onClose={() => setActiveService(null)}
+          action={
+            activeService.id === 'valuation'
+              ? {
+                  label: 'Try the instant estimate',
+                  onClick: () => {
+                    setActiveService(null);
+                    document.getElementById('valuation')?.scrollIntoView({ behavior: 'smooth' });
+                  },
+                }
+              : undefined
+          }
+        />
+      )}
+
       {showCompareModal && comparedProperties.length > 0 && (
         <CompareModal
           properties={DEMO_PROPERTIES.filter((p) => comparedProperties.includes(p.id))}

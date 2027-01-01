@@ -311,6 +311,32 @@ export const checks = [
     },
   },
   {
+    name: 'service-popups',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const labels = ['Home loans', 'Interiors', 'Valuation', 'Stamp duty', 'RERA check', 'Rent agreement', 'Legal check', 'NRI desk'];
+      for (const label of labels) {
+        const clicked = await page.evaluate((l) => {
+          const el = [...document.querySelectorAll('[data-testid="service-item"]')].find((e) => e.innerText.trim() === l);
+          if (!el) return false;
+          el.click();
+          return true;
+        }, label);
+        if (!clicked) return `no service item "${label}"`;
+        const dlg = await page.waitForSelector('[role="dialog"] [data-testid="enquiry-form"]', { timeout: 3000 }).catch(() => null);
+        if (new URL(page.url()).pathname !== '/') return `"${label}" navigated to ${page.url()}`;
+        if (!dlg) return `"${label}" did not open a popup with an enquiry form`;
+        const title = await page.$eval('[role="dialog"] h3', (h) => h.innerText).catch(() => '');
+        if (!title.toLowerCase().includes(label.toLowerCase().split(' ')[0])) return `"${label}" popup titled "${title}"`;
+        await page.keyboard.press('Escape');
+        const closed = await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 2000 }).catch(() => null);
+        if (!closed) return `"${label}" popup did not close on Escape`;
+      }
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
