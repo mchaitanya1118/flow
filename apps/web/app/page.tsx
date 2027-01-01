@@ -148,6 +148,9 @@ export default function HomePage() {
     'Discover Telangana & Karnataka’s finest collection of 100% RERA-cleared luxury villas, high-rise penthouses, and commercial yields.'
   );
   const [cmsHeroVideo, setCmsHeroVideo] = useState('/herovideo.mp4');
+  const [cmsHeroVideoBengaluru, setCmsHeroVideoBengaluru] = useState('/herovideo-bengaluru.mp4');
+  // Video URLs that failed to load; those cities fall back to the default (Hyderabad) video.
+  const [failedVideos, setFailedVideos] = useState<string[]>([]);
   const [cmsVignetteOpacity, setCmsVignetteOpacity] = useState('65');
 
   // City Switcher Sync with Navbar and LocalStorage
@@ -191,6 +194,7 @@ export default function HomePage() {
           if (d.heroHeadingLine2) setCmsHeading2(d.heroHeadingLine2);
           if (d.heroSubheading) setCmsSubheading(d.heroSubheading);
           if (d.heroVideoUrl) setCmsHeroVideo(d.heroVideoUrl);
+          if (d.heroVideoUrlBengaluru) setCmsHeroVideoBengaluru(d.heroVideoUrlBengaluru);
           if (d.vignetteOpacity) setCmsVignetteOpacity(String(d.vignetteOpacity));
         }
       })
@@ -311,6 +315,17 @@ export default function HomePage() {
     },
   ];
 
+  const cityVideo = selectedCity === 'Bengaluru' ? cmsHeroVideoBengaluru : cmsHeroVideo;
+  const heroVideo = failedVideos.includes(cityVideo) ? cmsHeroVideo : cityVideo;
+
+  // The video element remounts when the city's video changes; start playback on the new one.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+    el.play().catch(() => {});
+  }, [heroVideo]);
+
   const services = [
     { href: '/home-loans', label: 'Home loans', icon: Landmark },
     { href: '/interiors', label: 'Interiors', icon: Sofa },
@@ -358,8 +373,13 @@ export default function HomePage() {
       <section className="relative isolate w-full overflow-hidden bg-ink text-white">
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
           <video
+            key={heroVideo}
             ref={videoRef}
-            src={cmsHeroVideo}
+            data-testid="hero-video"
+            src={heroVideo}
+            onError={() => {
+              if (heroVideo !== cmsHeroVideo) setFailedVideos((f) => [...f, heroVideo]);
+            }}
             autoPlay
             muted
             loop
@@ -368,7 +388,6 @@ export default function HomePage() {
             suppressHydrationWarning
             className="h-full w-full scale-110 object-cover object-[center_70%]"
           >
-            <source src={cmsHeroVideo} type="video/mp4" />
           </video>
         </div>
 

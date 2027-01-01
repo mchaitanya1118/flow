@@ -114,6 +114,32 @@ export const checks = [
     },
   },
   {
+    name: 'city-video',
+    widths: [1440],
+    path: '/',
+    run: async (page) => {
+      const heroSrc = () =>
+        page.$eval('[data-testid="hero-video"]', (v) => v.getAttribute('src')).catch(() => null);
+      const before = await heroSrc();
+      if (!before) return 'missing [data-testid="hero-video"] with a src';
+      await page.evaluate(() => {
+        const btn = [...document.querySelectorAll('[data-testid="city-switch"] button')].find((b) =>
+          b.textContent.includes('Bengaluru'));
+        btn && btn.click();
+      });
+      await new Promise((r) => setTimeout(r, 2500));
+      const after = await heroSrc();
+      const res = await fetch(new URL('/herovideo-bengaluru.mp4', page.url()), { method: 'HEAD' });
+      const hasBengaluruFile = res.ok && (res.headers.get('content-type') || '').includes('video');
+      await page.evaluate(() => localStorage.removeItem('estateflow_city'));
+      if (hasBengaluruFile) {
+        return after && after.includes('bengaluru') ? null : `expected Bengaluru video, got "${after}"`;
+      }
+      // No Bengaluru file yet: must fall back to the Hyderabad video, never a broken/blank hero.
+      return after === before ? null : `expected fallback to "${before}", got "${after}"`;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
