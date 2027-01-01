@@ -100,6 +100,20 @@ export const checks = [
     },
   },
   {
+    name: 'listing-card',
+    widths: [360, 1440],
+    path: '/',
+    run: async (page) => {
+      const r = await page.$$eval('[data-testid="listing-card"]', (cards) =>
+        cards.map((c) => ({ sw: c.scrollWidth, cw: c.clientWidth, badges: c.querySelectorAll('[data-badge]').length })));
+      if (r.length < 3) return `expected >= 3 listing cards, found ${r.length}`;
+      const wide = r.filter((c) => c.sw > c.cw + 1).length;
+      if (wide) return `${wide} card(s) overflow horizontally`;
+      const many = r.filter((c) => c.badges > 1).length;
+      return many ? `${many} card(s) have more than one photo badge` : null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
