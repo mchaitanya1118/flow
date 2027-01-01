@@ -3,12 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "layout": "node e2e/layout-check.mjs"
   },
   "devDependencies": {
     "@estateflow/auth": "workspace:*",
     "@estateflow/search": "workspace:*",
     "@estateflow/types": "workspace:*",
+    "puppeteer-core": "^23.11.1",
     "vitest": "^2.1.8"
   }
 }
