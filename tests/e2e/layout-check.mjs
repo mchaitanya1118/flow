@@ -8,7 +8,14 @@ const CHROME =
 
 const ALL = [360, 390, 768, 1440];
 
-export const checks = [
+export /** Open the hero's city dropdown and pick a city. */
+async function chooseCity(page, city) {
+  await page.click('[data-testid="city-switch"] button[aria-haspopup="listbox"]');
+  await page.waitForSelector('[data-testid="city-switch"] [role="option"]', { timeout: 1500 });
+  await page.evaluate((c) => [...document.querySelectorAll('[data-testid="city-switch"] [role="option"]')].find((o) => o.textContent.includes(c)).click(), city);
+}
+
+const checks = [
   {
     name: 'no-overflow',
     widths: ALL,
@@ -78,20 +85,37 @@ export const checks = [
   },
   {
     name: 'city-switch',
-    widths: [1440],
+    widths: [1280, 1440],
     path: '/',
     run: async (page) => {
       const sw = await page.$('[data-testid="city-switch"]');
       if (!sw) return 'missing [data-testid="city-switch"]';
-      const clicked = await page.evaluate(() => {
-        const btn = [...document.querySelectorAll('[data-testid="city-switch"] button')].find((b) =>
-          b.textContent.includes('Bengaluru'));
-        if (!btn) return false;
-        btn.click();
-        return true;
-      });
-      if (!clicked) return 'no Bengaluru button in city switch';
+      if (page.viewport().width === 1280) {
+        // Short laptop screen: the open list must still be fully visible.
+        await page.setViewport({ width: 1280, height: 680 });
+        await page.reload({ waitUntil: 'networkidle2' });
+      }
+      const trigger = await page.$('[data-testid="city-switch"] button[aria-haspopup="listbox"]');
+      if (!trigger) return 'city picker is not a dropdown (no button with aria-haspopup="listbox")';
+      if (await page.$('[data-testid="city-switch"] [role="listbox"]')) return 'city list is open before clicking';
+      await trigger.click();
+      const opt = await page.waitForSelector('[data-testid="city-switch"] [role="option"]', { timeout: 1500 }).catch(() => null);
+      if (!opt) return 'clicking the city picker did not open a list';
+      const hidden = await page.evaluate(() => [...document.querySelectorAll('[data-testid="city-switch"] [role="option"]')].filter((o) => {
+        const r = o.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !hit || !o.contains(hit);
+      }).map((o) => o.textContent));
+      if (hidden.length) return `city options hidden or clipped: ${hidden.join(', ')}`;
+      await page.keyboard.press('Escape');
+      await new Promise((r) => setTimeout(r, 250));
+      if (await page.$('[data-testid="city-switch"] [role="listbox"]')) return 'Escape did not close the city list';
+      if (await page.$('[role="dialog"]')) return 'Escape opened something else';
+      await chooseCity(page, 'Bengaluru');
       await new Promise((r) => setTimeout(r, 400));
+      if (await page.$('[data-testid="city-switch"] [role="listbox"]')) return 'city list stayed open after choosing';
+      const label = await page.$eval('[data-testid="city-switch"] button[aria-haspopup="listbox"]', (b) => b.textContent);
+      if (!label.includes('Bengaluru')) return `picker does not show the chosen city ("${label}")`;
       const val = await page.$eval('[data-testid="hero-search-location"]', (i) => i.value + ' ' + i.placeholder)
         .catch(() => null);
       await page.evaluate(() => localStorage.removeItem('estateflow_city'));
@@ -124,11 +148,7 @@ export const checks = [
       await page.waitForSelector('[data-testid="hero-video"][src]', { timeout: 10000 }).catch(() => {});
       const before = await heroSrc();
       if (!before) return 'missing [data-testid="hero-video"] with a src';
-      await page.evaluate(() => {
-        const btn = [...document.querySelectorAll('[data-testid="city-switch"] button')].find((b) =>
-          b.textContent.includes('Bengaluru'));
-        btn && btn.click();
-      });
+      await chooseCity(page, 'Bengaluru');
       await new Promise((r) => setTimeout(r, 2500));
       const after = await heroSrc();
       const res = await fetch(new URL('/video/hero-bengaluru.mp4', page.url()), { method: 'HEAD' });
@@ -544,6 +564,8 @@ export const checks = [
       if (!gold(h2)) return `hero heading second line is not gold (${h2})`;
       const tile = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="service-item"] > span')).backgroundColor);
       if (!gold(tile)) return `service icon background is not gold (${tile})`;
+      const badge = await page.evaluate(() => getComputedStyle(document.querySelector('[data-testid="hero-tab-badge"]')).backgroundColor);
+      if (!gold(badge)) return `FREE badge is not gold (${badge})`;
       return null;
     },
   },

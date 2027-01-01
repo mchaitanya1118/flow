@@ -437,7 +437,7 @@ export default function HomePage() {
                 className="relative shrink-0 rounded-t-xl border border-b-0 border-white/10 bg-ink/50 px-4 py-3 text-sm font-semibold text-white/75 backdrop-blur transition-colors hover:text-white sm:px-6"
               >
                 Post property
-                <span data-testid="hero-tab-badge" className="absolute -top-2.5 right-3 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-ink shadow-sm">Free</span>
+                <span data-testid="hero-tab-badge" data-allow-colour className="absolute -top-2.5 right-3 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-ink shadow-sm">Free</span>
               </Link>
             </div>
 
