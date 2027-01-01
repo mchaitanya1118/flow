@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Logo } from './Logo';
 import Link from 'next/link';
-import { Button, Modal, Input } from '@estateflow/ui';
+import { AuthDialog } from './auth/AuthDialog';
 import {
   ChevronDown,
   PlusCircle,
@@ -35,14 +35,6 @@ export const Navbar: React.FC = () => {
   const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   
-  // Auth Form Inputs
-  const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'USER' | 'OWNER' | 'AGENT' | 'DEVELOPER'>('USER');
-
-  const [isLoading, setIsLoading] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -103,43 +95,6 @@ export const Navbar: React.FC = () => {
       })
       .catch(() => {});
   }, []);
-
-  const handleAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setAuthError(null);
-
-    const endpoint = authMode === 'login' ? '/api/v1/auth/login' : '/api/v1/auth/register';
-    const payload =
-      authMode === 'login'
-        ? { email, password }
-        : { fullName, email, password, role };
-
-    try {
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-
-      const json = await res.json();
-
-      if (!res.ok || !json.success) {
-        throw new Error(json.error || json.message || 'Authentication failed');
-      }
-
-      setCurrentUser(json.user);
-      localStorage.setItem('estateflow_user', JSON.stringify(json.user));
-      setIsAuthOpen(false);
-      setEmail('');
-      setPassword('');
-      setFullName('');
-    } catch (err: any) {
-      setAuthError(err.message || 'Authentication failed');
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -220,7 +175,6 @@ export const Navbar: React.FC = () => {
 
   const openSignIn = () => {
     setAuthMode('login');
-    setAuthError(null);
     setIsAuthOpen(true);
   };
 
@@ -504,90 +458,18 @@ export const Navbar: React.FC = () => {
         )}
       </header>
 
-      {/* AUTH MODAL */}
-      <Modal
-        isOpen={isAuthOpen}
-        onClose={() => setIsAuthOpen(false)}
-        title={authMode === 'login' ? 'Welcome back' : 'Create your account'}
-      >
-        <form onSubmit={handleAuthSubmit} className="space-y-4 text-xs">
-          {authError && (
-            <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">
-              {authError}
-            </div>
-          )}
-
-          {authMode === 'register' && (
-            <>
-              <Input
-                label="Full Name"
-                placeholder="John Doe"
-                value={fullName}
-                onChange={(e: any) => setFullName(e.target.value)}
-                required
-              />
-              <div>
-                <label className="mb-1 block text-sm font-medium text-ink">I am a</label>
-                <select
-                  value={role}
-                  onChange={(e: any) => setRole(e.target.value)}
-                  className="w-full rounded-lg border border-line bg-white p-2.5 text-sm"
-                >
-                  <option value="USER">Property Seeker / Buyer</option>
-                  <option value="OWNER">Property Owner</option>
-                  <option value="AGENT">Certified Agent</option>
-                  <option value="DEVELOPER">Builder / Developer</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          <Input
-            label="Email Address"
-            type="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e: any) => setEmail(e.target.value)}
-            required
-          />
-          <Input
-            label="Password"
-            type="password"
-            placeholder="••••••••"
-            value={password}
-            onChange={(e: any) => setPassword(e.target.value)}
-            required
-          />
-
-          <Button
-            type="submit"
-            variant="primary"
-            className="btn-primary w-full"
-            disabled={isLoading}
-          >
-            {isLoading
-              ? 'Processing...'
-              : authMode === 'login'
-              ? 'Sign in'
-              : 'Create account'}
-          </Button>
-
-          <div className="text-center pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                setAuthMode(authMode === 'login' ? 'register' : 'login');
-                setAuthError(null);
-              }}
-              className="text-sm font-medium text-brand hover:underline"
-            >
-              {authMode === 'login'
-                ? "New to EstateFlow? Create an account"
-                : 'Already have an account? Sign in'}
-            </button>
-          </div>
-        </form>
-      </Modal>
+      {/* AUTH POPUP (liquid sign-in / sign-up) */}
+      {isAuthOpen && (
+        <AuthDialog
+          initialMode={authMode}
+          onClose={() => setIsAuthOpen(false)}
+          onAuthed={(user) => {
+            setCurrentUser(user as AuthUser);
+            localStorage.setItem('estateflow_user', JSON.stringify(user));
+            setIsAuthOpen(false);
+          }}
+        />
+      )}
     </>
   );
 };

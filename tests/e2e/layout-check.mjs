@@ -381,6 +381,46 @@ export const checks = [
     },
   },
   {
+    name: 'auth-liquid',
+    widths: [390, 1440],
+    path: '/',
+    run: async (page) => {
+      const vw = page.viewport().width;
+      if (vw < 1280) { await page.click('[data-testid="nav-menu-toggle"]'); await new Promise((r) => setTimeout(r, 300)); }
+      const opened = await page.evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => x.offsetParent && x.innerText.trim().startsWith('Sign in'));
+        b?.click(); return !!b;
+      });
+      if (!opened) return 'no visible Sign in button';
+      const card = await page.waitForSelector('[role="dialog"] .la-card svg.la-liquid', { timeout: 4000 }).catch(() => null);
+      if (!card) return 'sign-in popup has no liquid card';
+      const state = () => page.evaluate(() => ({
+        login: !document.querySelector('.la-form-login').hasAttribute('inert'),
+        register: !document.querySelector('.la-form-register').hasAttribute('inert'),
+      }));
+      let st = await state();
+      if (!st.login || st.register) return 'login form should be active first';
+      await page.evaluate(() => document.querySelector('.la-form-login [data-liquid-show="register"]').click());
+      await new Promise((r) => setTimeout(r, 2200));
+      st = await state();
+      if (!st.register || st.login) return 'switch to sign-up did not happen';
+      // Sign up
+      await page.type('.la-form-register input[name="fullName"]', 'Ananya Rao');
+      await page.type('.la-form-register input[name="email"]', 'ananya@example.com');
+      await page.type('.la-form-register input[name="password"]', 'password123');
+      await page.evaluate(() => document.querySelector('.la-form-register [role="radio"]:nth-child(2)').click());
+      await page.evaluate(() => document.querySelector('.la-form-register button[type="submit"]').click());
+      const closed = await page.waitForFunction(() => !document.querySelector('[role="dialog"]'), { timeout: 6000 }).catch(() => null);
+      if (!closed) {
+        const err = await page.$eval('.la-alert', (e) => e.innerText).catch(() => '');
+        return `sign-up did not complete ${err}`;
+      }
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('estateflow_user') || 'null'));
+      if (!saved || saved.fullName !== 'Ananya Rao' || saved.role !== 'OWNER') return `signed-up user not stored correctly: ${JSON.stringify(saved)}`;
+      return null;
+    },
+  },
+  {
     name: 'nav-menu',
     widths: [390],
     path: '/',
@@ -426,7 +466,9 @@ async function main() {
     for (const check of checks) {
       if (only && !only.includes(check.name)) continue;
       for (const width of check.widths) {
-        const page = await browser.newPage();
+        // Fresh private context per check, so logins and saved state never leak between checks.
+        const context = await browser.createBrowserContext();
+        const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
         await page.setViewport({ width, height: 900 });
@@ -446,7 +488,7 @@ async function main() {
         const tag = `${check.name} ${width} ${check.path}`;
         if (reason) { failures.push(tag); console.log(`FAIL ${tag} ${reason}`); }
         else console.log(`PASS ${tag}`);
-        await page.close();
+        await context.close();
       }
     }
   } finally {
